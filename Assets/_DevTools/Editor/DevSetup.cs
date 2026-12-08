@@ -164,7 +164,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             upper = AssetDatabase.LoadAssetAtPath<Material>(SampleMaterials + "/Placeholder_Upper.mat");
 
             Camera cam = Camera.main;
-            cam.transform.SetPositionAndRotation(new Vector3(0f, 9f, -13f), Quaternion.Euler(35f, 0f, 0f));
+            cam.transform.SetPositionAndRotation(new Vector3(0f, 10f, -15f), Quaternion.Euler(35f, 0f, 0f));
 
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
@@ -174,13 +174,28 @@ namespace CaracolasGames.AfterimageFX.DevTools
             float x0 = -spacing * (presets.Length - 1) * 0.5f;
             for (int i = 0; i < presets.Length; i++)
             {
-                CreateRigWithProbe($"Rig - {presets[i].name}", new Vector3(x0 + i * spacing, 0f, 0f), lower, upper, presets[i]);
+                GameObject rig = CreateRig($"Rig - {presets[i].name}", new Vector3(x0 + i * spacing, 0f, 2f), lower, upper);
+                AddController(rig, presets[i], playOnEnable: true);
             }
+
+            // Keyboard-driven rig: Space, hold Shift, Up/Down, P, C.
+            GameObject keyboardRig = CreateRig("Rig - Keyboard (Space / Shift / Up / Down / P / C)", new Vector3(0f, 0f, -3f), lower, upper);
+            AddController(keyboardRig, presets[0], playOnEnable: false);
+            var example = keyboardRig.AddComponent<AfterimageKeyboardExample>();
+            var exampleSo = new SerializedObject(example);
+            SerializedProperty list = exampleSo.FindProperty("profiles");
+            list.arraySize = presets.Length;
+            for (int i = 0; i < presets.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = presets[i];
+            }
+
+            exampleSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, DevScene);
         }
 
-        private static void CreateRigWithProbe(string name, Vector3 position, Material lower, Material upper, AfterimageProfile profile)
+        private static GameObject CreateRig(string name, Vector3 position, Material lower, Material upper)
         {
             var rigGo = new GameObject(name);
             rigGo.transform.position = position;
@@ -192,11 +207,18 @@ namespace CaracolasGames.AfterimageFX.DevTools
             rigSo.FindProperty("pathRadius").floatValue = 1.6f;
             rigSo.ApplyModifiedPropertiesWithoutUndo();
 
-            var probe = rigGo.AddComponent<CapturePreviewProbe>();
-            var probeSo = new SerializedObject(probe);
-            probeSo.FindProperty("target").objectReferenceValue = rigGo.GetComponent<SkinnedMeshRenderer>();
-            probeSo.FindProperty("profile").objectReferenceValue = profile;
-            probeSo.ApplyModifiedPropertiesWithoutUndo();
+            return rigGo;
+        }
+
+        private static void AddController(GameObject rigGo, AfterimageProfile profile, bool playOnEnable)
+        {
+            var controller = rigGo.AddComponent<AfterimageController>();
+            var so = new SerializedObject(controller);
+            so.FindProperty("targetRenderer").objectReferenceValue = rigGo.GetComponent<SkinnedMeshRenderer>();
+            so.FindProperty("profile").objectReferenceValue = profile;
+            so.FindProperty("playOnEnable").boolValue = playOnEnable;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            rigGo.AddComponent<AfterimageDebugOverlay>();
         }
 
         private static void EnsureFolder(string path)

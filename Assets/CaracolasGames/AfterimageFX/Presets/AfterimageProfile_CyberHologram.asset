@@ -56,3 +56,4 @@ MonoBehaviour:
   offsetSpace: 1
   scale: 1.03
   maxActiveGhosts: 8
+  saturationPolicy: 0

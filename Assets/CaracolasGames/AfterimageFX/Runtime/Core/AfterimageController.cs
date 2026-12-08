@@ -1,0 +1,335 @@
+using UnityEngine;
+
+namespace CaracolasGames.AfterimageFX
+{
+    /// <summary>
+    /// Public entry point of Afterimage FX for one character. Add it to the character, assign the
+    /// SkinnedMeshRenderer and a profile, then call <see cref="Spawn"/> for single ghosts or
+    /// <see cref="Play"/>/<see cref="Stop()"/> for a continuous trail.
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Independent of movement:</b> the controller never reads Rigidbody, CharacterController,
+    /// NavMeshAgent or Animator. Triggers (speed, dash, animation events) and your own scripts drive it
+    /// only through this API.</para>
+    /// <para><b>States:</b> <see cref="IsPlaying"/> is false (Stopped) or true (Playing: one ghost every
+    /// profile Spawn Interval). <see cref="Spawn"/> works in both states. Disabling the component stops
+    /// playback and hides all ghosts; enabling it starts playback again only if Play On Enable is set.</para>
+    /// <para><b>Incomplete setup:</b> without a target renderer every spawn returns
+    /// <see cref="AfterimageSpawnResult.NotConfigured"/> and a single warning is logged. Without a profile
+    /// a built-in default profile is used (one warning); it has no material, so ghosts use the
+    /// character's own materials and do not fade unless those shaders expose _GhostColor.</para>
+    /// <para><b>Timing:</b> continuous ghosts are captured in LateUpdate, after the Animator has posed
+    /// the character this frame. A <see cref="Spawn"/> call from Update captures the pose the character
+    /// had at the end of the previous frame.</para>
+    /// <para><b>Ownership:</b> the controller owns an <see cref="AfterimagePool"/> (ghost GameObjects,
+    /// their meshes and their container) and destroys it in OnDestroy. Profiles and materials are
+    /// assets owned by the user and are never modified.</para>
+    /// </remarks>
+    [AddComponentMenu("Caracolas Games/Afterimage FX/Afterimage Controller")]
+    [DisallowMultipleComponent]
+    public sealed class AfterimageController : MonoBehaviour
+    {
+        [SerializeField, Tooltip("Renderer whose pose is copied into each ghost.")]
+        private SkinnedMeshRenderer targetRenderer;
+
+        [SerializeField, Tooltip("Look, timing and limits. Empty = built-in default (no material, no fade).")]
+        private AfterimageProfile profile;
+
+        [SerializeField, Range(0f, 1f), Tooltip("Multiplies the opacity of new ghosts. 0 = no ghosts are spawned.")]
+        private float intensity = 1f;
+
+        [SerializeField, Tooltip("Start playing whenever the component is enabled.")]
+        private bool playOnEnable = false;
+
+        [SerializeField, Tooltip("What Stop() does with ghosts already on screen.")]
+        private AfterimageStopMode stopMode = AfterimageStopMode.LetGhostsFade;
+
+        [SerializeField, Tooltip("Create Max Active Ghosts ghosts at startup so none is created during play.")]
+        private bool prewarm = true;
+
+        [SerializeField, Tooltip("Bake the Transform scale into the vertices instead of applying it to the ghost Transform. Leave off unless a scaled rig looks wrong.")]
+        private bool bakeScaleIntoVertices = false;
+
+        private AfterimagePool _pool;
+        private AfterimageProfile _defaultProfile;
+        private float _nextSpawnTime;
+        private bool _warnedMissingRenderer;
+        private bool _warnedMissingProfile;
+
+        // ---- state -----------------------------------------------------------------
+
+        /// <summary>True while ghosts are spawned continuously.</summary>
+        public bool IsPlaying { get; private set; }
+
+        /// <summary>True when a target renderer is assigned and alive.</summary>
+        public bool IsConfigured => targetRenderer != null;
+
+        /// <summary>Result of the last <see cref="Spawn"/> (manual or continuous).</summary>
+        public AfterimageSpawnResult LastSpawnResult { get; private set; } = AfterimageSpawnResult.Spawned;
+
+        /// <summary>Capture status of the last spawn that reached the capture step.</summary>
+        public CaptureStatus LastCaptureStatus { get; private set; } = CaptureStatus.Success;
+
+        /// <summary>Opacity multiplier for new ghosts (0..1).</summary>
+        public float Intensity => Mathf.Clamp01(intensity);
+
+        /// <summary>
+        /// The profile in use: the assigned one, or the built-in default when none is assigned.
+        /// Never null.
+        /// </summary>
+        public AfterimageProfile Profile => profile != null ? profile : GetDefaultProfile();
+
+        /// <summary>True when no profile is assigned and the built-in default is used.</summary>
+        public bool UsesDefaultProfile => profile == null;
+
+        /// <summary>Renderer copied into each ghost.</summary>
+        public SkinnedMeshRenderer TargetRenderer
+        {
+            get => targetRenderer;
+            set
+            {
+                targetRenderer = value;
+                _warnedMissingRenderer = false;
+            }
+        }
+
+        /// <summary>What <see cref="Stop()"/> does with existing ghosts.</summary>
+        public AfterimageStopMode StopMode
+        {
+            get => stopMode;
+            set => stopMode = value;
+        }
+
+        /// <summary>Number of ghosts currently on screen.</summary>
+        public int ActiveGhostCount => _pool?.ActiveCount ?? 0;
+
+        /// <summary>Pool counters for debugging.</summary>
+        public AfterimagePoolStats Stats => _pool?.Stats ?? default;
+
+        // ---- public API ------------------------------------------------------------
+
+        /// <summary>
+        /// Capture the current pose and start one ghost, whether or not the controller is playing.
+        /// </summary>
+        /// <returns>True if a ghost was spawned; see <see cref="LastSpawnResult"/> otherwise.</returns>
+        public bool Spawn()
+        {
+            LastSpawnResult = SpawnInternal();
+            return LastSpawnResult == AfterimageSpawnResult.Spawned;
+        }
+
+        /// <summary>
+        /// Start spawning ghosts continuously at the profile's Spawn Interval. The first ghost is spawned
+        /// in the next LateUpdate. Calling Play while playing does nothing.
+        /// </summary>
+        public void Play()
+        {
+            if (IsPlaying)
+            {
+                return;
+            }
+
+            IsPlaying = true;
+            _nextSpawnTime = float.NegativeInfinity; // spawn on the next LateUpdate
+        }
+
+        /// <summary>Stop continuous spawning using the configured <see cref="StopMode"/>.</summary>
+        public void Stop()
+        {
+            Stop(stopMode);
+        }
+
+        /// <summary>Stop continuous spawning with an explicit <paramref name="mode"/>.</summary>
+        public void Stop(AfterimageStopMode mode)
+        {
+            IsPlaying = false;
+            if (mode == AfterimageStopMode.ClearImmediately)
+            {
+                _pool?.ReleaseAll();
+            }
+        }
+
+        /// <summary>Hide every ghost now without changing the playing state.</summary>
+        public void ClearGhosts()
+        {
+            _pool?.ReleaseAll();
+        }
+
+        /// <summary>
+        /// Set the opacity multiplier for ghosts spawned from now on (clamped to 0..1). Ghosts already
+        /// on screen keep their opacity. At 0 no ghost is spawned (nothing is captured).
+        /// </summary>
+        public void SetIntensity(float value)
+        {
+            intensity = float.IsNaN(value) ? 0f : Mathf.Clamp01(value);
+        }
+
+        /// <summary>
+        /// Use another profile from now on; null returns to the built-in default. Limits and saturation
+        /// policy apply immediately; ghosts already on screen keep their look.
+        /// </summary>
+        public void SetProfile(AfterimageProfile newProfile)
+        {
+            profile = newProfile;
+            _warnedMissingProfile = false;
+            ApplyProfileLimits();
+        }
+
+        // ---- Unity lifecycle -------------------------------------------------------
+
+        private void Awake()
+        {
+            EnsurePool();
+        }
+
+        private void OnEnable()
+        {
+            if (playOnEnable)
+            {
+                Play();
+            }
+        }
+
+        private void OnDisable()
+        {
+            IsPlaying = false;
+            _pool?.ReleaseAll();
+        }
+
+        private void OnDestroy()
+        {
+            _pool?.Dispose();
+            _pool = null;
+            AfterimageObjectUtility.SafeDestroy(_defaultProfile);
+            _defaultProfile = null;
+        }
+
+        private void LateUpdate()
+        {
+            ApplyProfileLimits();
+            _pool.Tick();
+
+            if (!IsPlaying)
+            {
+                return;
+            }
+
+            AfterimageProfile p = Profile;
+            float now = p.UseUnscaledTime ? Time.unscaledTime : Time.time;
+            if (now >= _nextSpawnTime)
+            {
+                // One ghost per frame at most: several ghosts in one frame would share the same pose.
+                _nextSpawnTime = now + p.SpawnInterval;
+                Spawn();
+            }
+        }
+
+        // ---- internals -------------------------------------------------------------
+
+        private AfterimageSpawnResult SpawnInternal()
+        {
+            if (!Application.isPlaying)
+            {
+                return AfterimageSpawnResult.NotInPlayMode;
+            }
+
+            if (!isActiveAndEnabled)
+            {
+                return AfterimageSpawnResult.ControllerDisabled;
+            }
+
+            if (targetRenderer == null)
+            {
+                if (!_warnedMissingRenderer)
+                {
+                    _warnedMissingRenderer = true;
+                    Debug.LogWarning($"[Afterimage FX] '{name}': no Target Renderer assigned; ghosts are not spawned.", this);
+                }
+
+                return AfterimageSpawnResult.NotConfigured;
+            }
+
+            if (Intensity <= 0f)
+            {
+                return AfterimageSpawnResult.ZeroIntensity;
+            }
+
+            if (profile == null && !_warnedMissingProfile)
+            {
+                _warnedMissingProfile = true;
+                Debug.LogWarning($"[Afterimage FX] '{name}': no Profile assigned; using the built-in default (no material, ghosts will not fade).", this);
+            }
+
+            AfterimageProfile p = Profile;
+            if (p.Duration <= 0f)
+            {
+                return AfterimageSpawnResult.ZeroDuration;
+            }
+
+            EnsurePool();
+            ApplyProfileLimits();
+            if (!_pool.TryAcquire(out AfterimageInstance ghost))
+            {
+                return AfterimageSpawnResult.PoolFull;
+            }
+
+            var options = new CaptureOptions(bakeScaleIntoVertices, recalculateBounds: false, allowDisabledRenderer: false);
+            LastCaptureStatus = ghost.CaptureFrom(targetRenderer, p.Material, options, p.ToPlacement());
+            if (LastCaptureStatus != CaptureStatus.Success)
+            {
+                _pool.Activate(ghost); // not playing → straight back to the pool
+                return AfterimageSpawnResult.CaptureFailed;
+            }
+
+            ghost.Begin(FadeWithIntensity(p));
+            _pool.Activate(ghost);
+            return AfterimageSpawnResult.Spawned;
+        }
+
+        private AfterimageFadeSettings FadeWithIntensity(AfterimageProfile p)
+        {
+            Color color = p.Color;
+            color.a *= Intensity;
+            return new AfterimageFadeSettings(p.Duration, p.StartOpacity, p.EndOpacity, color, p.FadeCurve, p.UseUnscaledTime);
+        }
+
+        private void EnsurePool()
+        {
+            if (_pool != null)
+            {
+                return;
+            }
+
+            AfterimageProfile p = Profile;
+            _pool = new AfterimagePool(p.MaxActiveGhosts, p.SaturationPolicy, $"Afterimages ({name})");
+            if (prewarm && Application.isPlaying)
+            {
+                _pool.Prewarm(p.MaxActiveGhosts);
+            }
+        }
+
+        private void ApplyProfileLimits()
+        {
+            if (_pool == null)
+            {
+                return;
+            }
+
+            AfterimageProfile p = Profile;
+            _pool.MaxActive = p.MaxActiveGhosts;
+            _pool.Policy = p.SaturationPolicy;
+        }
+
+        private AfterimageProfile GetDefaultProfile()
+        {
+            if (_defaultProfile == null)
+            {
+                _defaultProfile = ScriptableObject.CreateInstance<AfterimageProfile>();
+                _defaultProfile.name = "Afterimage Default Profile (runtime)";
+                _defaultProfile.hideFlags = HideFlags.DontSave;
+            }
+
+            return _defaultProfile;
+        }
+    }
+}
