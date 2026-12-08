@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Afterimage FX – Guía de uso e implementación</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#1d2430; --muted:#5a6473; --accent:#1f7fa8; --line:#d9dee5; --soft:#f3f6f9; --warn:#a8641f; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4mm; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; color: var(--accent); border-bottom: 1.5px solid var(--line); padding-bottom: 2mm; margin: 9mm 0 3mm; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; page-break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #1e2530; color: #e6edf3; padding: 3.5mm 4mm; border-radius: 4px; line-height: 1.4; white-space: pre-wrap; page-break-inside: avoid; margin: 0 0 4mm; }
+  pre .c { color: #8b98a8; } pre .k { color: #7cc4ff; } pre .s { color: #b5e08a; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.4pt; page-break-inside: avoid; }
+  th { text-align: left; background: var(--soft); border-bottom: 1.5px solid var(--line); padding: 1.6mm 2mm; }
+  td { border-bottom: 1px solid var(--line); padding: 1.6mm 2mm; vertical-align: top; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  .note { background: #eef6fb; border-left: 3px solid var(--accent); padding: 2.5mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+  .warn { background: #fbf3ea; border-left: 3px solid var(--warn); padding: 2.5mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .brand { color: var(--accent); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 10pt; margin-bottom: 6mm; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin-bottom: 14mm; }
+  .cover .meta { font-size: 9.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4mm; }
+  .toc { page-break-after: always; }
+  .toc ol { font-size: 11pt; line-height: 1.9; }
+  .flow { display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; margin: 2mm 0 4mm; font-size: 9pt; }
+  .flow span { border: 1.2px solid var(--accent); border-radius: 3px; padding: 1.2mm 2.5mm; background: #fff; }
+  .flow b { color: var(--accent); }
+  .page-break { page-break-before: always; }
+  .steps li { margin-bottom: 2mm; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="brand">Caracolas Games</div>
+  <h1>Afterimage FX</h1>
+  <div class="sub">Character Ghost Trail System<br>Guía de uso e implementación</div>
+  <p style="max-width:140mm">Siluetas fantasma (afterimages) para personajes 3D en Unity con URP: captura la pose actual del personaje y deja una estela que se desvanece. Se puede disparar a mano, por velocidad, por dash o desde Animation Events.</p>
+  <div class="meta">
+    Versión de la guía: borrador previo a v1.0 · Diciembre 2026<br>
+    Probado con: Unity 6000.2.12f1 · URP 17.2.0 · Windows 11 (tests automáticos en Editor)<br>
+    Idioma: español. La documentación en inglés llegará con la versión final.
+  </div>
+</section>
+
+<section class="toc">
+  <h2 style="margin-top:0">Contenido</h2>
+  <ol>
+    <li>Requisitos e instalación</li>
+    <li>Quick Start: tu primer fantasma en 5 minutos</li>
+    <li>Cómo funciona (arquitectura)</li>
+    <li>Afterimage Controller</li>
+    <li>Perfiles (AfterimageProfile) y presets</li>
+    <li>Disparadores: manual, velocidad, dash y Animation Events</li>
+    <li>Personajes con varias piezas</li>
+    <li>Shader y materiales</li>
+    <li>Herramientas de Editor: Inspector y Setup Wizard</li>
+    <li>Integración desde código (API)</li>
+    <li>Escena demo</li>
+    <li>Rendimiento</li>
+    <li>Solución de problemas</li>
+    <li>Limitaciones conocidas</li>
+  </ol>
+</section>
+
+<h2>1. Requisitos e instalación</h2>
+<table>
+  <tr><th>Requisito</th><th>Detalle</th></tr>
+  <tr><td>Unity</td><td>Unity 6 (probado en 6000.2.12f1).</td></tr>
+  <tr><td>Render pipeline</td><td>Universal Render Pipeline 17. No es compatible con HDRP ni con Built-in.</td></tr>
+  <tr><td>Input System</td><td>Opcional. Solo lo usan los scripts de ejemplo y funcionan también con el Input Manager clásico.</td></tr>
+  <tr><td>Post-procesado</td><td>Opcional. Bloom hace brillar los presets con glow, pero el efecto funciona sin él.</td></tr>
+</table>
+<p><b>Instalación:</b> importa el paquete. Todo queda en <code>Assets/CaracolasGames/AfterimageFX/</code>:</p>
+<table>
+  <tr><th>Carpeta</th><th>Contenido</th></tr>
+  <tr><td>Runtime/</td><td>Código del efecto (asmdef <code>CaracolasGames.AfterimageFX</code>). No depende de UnityEditor.</td></tr>
+  <tr><td>Editor/</td><td>Inspector personalizado, Setup Wizard e interfaz del shader.</td></tr>
+  <tr><td>Shaders/ · Materials/</td><td>Shader <i>Ghost Unlit</i> y los materiales de cada preset.</td></tr>
+  <tr><td>Presets/</td><td>4 perfiles listos: ClassicFighter, CyberHologram, ShadowNinja y SpeedDash.</td></tr>
+  <tr><td>Samples/</td><td>Escena demo, maniquí placeholder y scripts de ejemplo.</td></tr>
+  <tr><td>Tests/</td><td>Tests EditMode y PlayMode (Test Runner).</td></tr>
+</table>
+<p>Todo el código usa el namespace <code>CaracolasGames.AfterimageFX</code>.</p>
+
+<h2>2. Quick Start: tu primer fantasma en 5 minutos</h2>
+<h3>Opción A – Setup Wizard (recomendada)</h3>
+<ol class="steps">
+  <li>Selecciona tu personaje en la Hierarchy.</li>
+  <li>Abre <b>Tools ▸ Caracolas Games ▸ Afterimage FX ▸ Setup Wizard</b> (o clic derecho ▸ <b>Caracolas Games ▸ Afterimage FX Setup Wizard</b>).</li>
+  <li>El asistente busca los <code>SkinnedMeshRenderer</code> y <code>MeshRenderer</code> hijos y te los muestra. Marca los que quieras capturar.</li>
+  <li>Elige un perfil, por ejemplo <code>AfterimageProfile_ClassicFighter</code>, y opcionalmente añade el trigger de velocidad, el de dash y el puente de Animation Events.</li>
+  <li>Pulsa <b>Apply</b>. Todo queda en un solo paso de Undo y no se mueve ni borra nada de tu jerarquía.</li>
+  <li>Pulsa Play. En el Inspector del controlador, sección Debug, el botón <b>Spawn</b> crea un fantasma.</li>
+</ol>
+<h3>Opción B – A mano</h3>
+<ol class="steps">
+  <li>Añade <b>Add Component ▸ Caracolas Games ▸ Afterimage FX ▸ Afterimage Controller</b> en la raíz del personaje.</li>
+  <li>Arrastra el <code>SkinnedMeshRenderer</code> principal (el cuerpo) a <b>Target Renderer</b>.</li>
+  <li>Asigna un perfil en <b>Profile</b>.</li>
+  <li>Para una estela continua, activa <b>Play On Enable</b>. Para dispararlo desde código, llama a <code>Spawn()</code> o <code>Play()</code>.</li>
+</ol>
+<div class="note"><b>Comprobación rápida:</b> con <code>Play On Enable</code> activado y el personaje en movimiento deberías ver la estela. Si no aparece nada, consulta la sección 13.</div>
+
+<h2>3. Cómo funciona (arquitectura)</h2>
+<div class="flow">
+  <span>Trigger<br><small>manual · velocidad · dash · evento</small></span><b>→</b>
+  <span>AfterimageController<br><small>reglas, límites, perfil</small></span><b>→</b>
+  <span>Captura<br><small>BakeMesh / Transform</small></span><b>→</b>
+  <span>Pool<br><small>reutiliza fantasmas</small></span><b>→</b>
+  <span>AfterimageInstance<br><small>dibuja + fade</small></span>
+</div>
+<ul>
+  <li><b>Captura skinned:</b> cada <code>SkinnedMeshRenderer</code> se congela con <code>BakeMesh</code> en una Mesh propia del fantasma. La malla original nunca se modifica.</li>
+  <li><b>Captura estática:</b> en las piezas rígidas (<code>MeshFilter</code> + <code>MeshRenderer</code>) solo se copia la posición, rotación y escala. La malla original se referencia, sin copiarla ni modificarla.</li>
+  <li><b>Fantasma lógico:</b> todas las piezas de un personaje forman un único fantasma que aparece, se desvanece y se recicla de una vez.</li>
+  <li><b>Pool:</b> los fantasmas terminados se reutilizan. Hay un máximo por personaje y una política de saturación.</li>
+  <li><b>Fade:</b> la opacidad se escribe en <code>_GhostColor</code> mediante un <code>MaterialPropertyBlock</code>, sin instanciar materiales.</li>
+  <li><b>Sin acoplamientos:</b> el núcleo no depende de Rigidbody, CharacterController, NavMeshAgent ni Animator.</li>
+  <li><b>Gestión de memoria:</b> cada fantasma es dueño de sus Mesh y las libera al destruirse. Al destruir el personaje o cambiar de escena no quedan objetos huérfanos (verificado por tests).</li>
+</ul>
+
+<h2 class="page-break">4. Afterimage Controller</h2>
+<p>Es el componente principal: solo se permite uno por GameObject. Su Inspector se organiza en secciones: Capture, Profile, Playback, Triggers y Debug.</p>
+<table>
+  <tr><th>Campo</th><th>Qué hace</th></tr>
+  <tr><td>Target Renderer</td><td>SkinnedMeshRenderer principal. También es el pivote para el Offset y la Scale del perfil.</td></tr>
+  <tr><td>Additional Renderers</td><td>Otras piezas skinned del mismo personaje: ropa, pelo, armadura. Se capturan en el mismo fantasma.</td></tr>
+  <tr><td>Static Renderers</td><td>Piezas rígidas (armas, cascos, props). Su malla se referencia, no se copia.</td></tr>
+  <tr><td>Ignored Renderers</td><td>Piezas que nunca se capturan, aunque aparezcan en las listas anteriores.</td></tr>
+  <tr><td>Profile</td><td>Aspecto, tiempos y límites. Si está vacío se usa un perfil por defecto sin material y, por tanto, sin fade.</td></tr>
+  <tr><td>Intensity</td><td>Multiplica la opacidad de los fantasmas nuevos (0–1). Con 0 no se crea ninguno.</td></tr>
+  <tr><td>Play On Enable</td><td>Empieza la estela continua al activarse el componente.</td></tr>
+  <tr><td>Stop Mode</td><td><code>LetGhostsFade</code>: los fantasmas existentes terminan su fade. <code>ClearImmediately</code>: desaparecen al momento.</td></tr>
+  <tr><td>Prewarm</td><td>Crea al inicio tantos fantasmas como el máximo del perfil para no crearlos durante el juego.</td></tr>
+  <tr><td>Bake Scale Into Vertices</td><td>Aplica la escala a los vértices en lugar de al Transform. Déjalo desactivado salvo que un rig escalado se vea mal.</td></tr>
+</table>
+<p>Reglas de seguridad integradas:</p>
+<ul>
+  <li>Como máximo un fantasma por frame y personaje, aunque coincidan varios triggers.</li>
+  <li>Las piezas desactivadas o inactivas se saltan.</li>
+  <li>Si no hay nada que capturar, muestra un único aviso en consola en lugar de uno por frame.</li>
+</ul>
+
+<h2>5. Perfiles (AfterimageProfile) y presets</h2>
+<p>Un perfil es un ScriptableObject reutilizable: se crea con <b>Create ▸ Caracolas Games ▸ Afterimage FX ▸ Profile</b>. Cambiar de perfil no requiere recompilar, y puede hacerse en tiempo de ejecución con <code>SetProfile()</code>.</p>
+<table>
+  <tr><th>Campo</th><th>Qué hace</th></tr>
+  <tr><td>Spawn Interval</td><td>Segundos entre fantasmas durante la estela (mínimo 0.01). Cada fantasma cuesta un BakeMesh por pieza skinned.</td></tr>
+  <tr><td>Duration</td><td>Vida de cada fantasma en segundos. Con 0 no se muestran.</td></tr>
+  <tr><td>Use Unscaled Time</td><td>El fade continúa aunque <code>Time.timeScale</code> sea 0, por ejemplo en pausas o hit-stop.</td></tr>
+  <tr><td>Material</td><td>Material de todos los submeshes. Para que haya fade debe exponer <code>_GhostColor</code>, como hace el shader incluido. Vacío = se usan los materiales del personaje, sin fade.</td></tr>
+  <tr><td>Color</td><td>Tinte. Su alfa escala la opacidad.</td></tr>
+  <tr><td>Start / End Opacity</td><td>Opacidad al aparecer y al desaparecer.</td></tr>
+  <tr><td>Fade Curve</td><td>Curva de la transición. Vacía = lineal.</td></tr>
+  <tr><td>Offset · Offset Space · Scale</td><td>Desplazamiento en metros (World o Local) y escala uniforme alrededor del pivote.</td></tr>
+  <tr><td>Max Active Ghosts</td><td>Máximo de fantasmas vivos por personaje (1–128).</td></tr>
+  <tr><td>Saturation Policy</td><td><code>RecycleOldest</code>: reutiliza el fantasma más antiguo y la estela no se corta. <code>DiscardNew</code>: ignora los nuevos hasta que termine alguno.</td></tr>
+</table>
+<p>El Inspector del <b>controlador</b>, en su sección Profile, avisa de problemas en el perfil asignado: duración 0, opacidad invisible, material sin <code>_GhostColor</code>, curva vacía o capacidad insuficiente.</p>
+<h3>Presets incluidos</h3>
+<table>
+  <tr><th>Preset</th><th>Intervalo</th><th>Duración</th><th>Máx.</th><th>Aspecto</th></tr>
+  <tr><td>ClassicFighter</td><td>0.06 s</td><td>0.30 s</td><td>6</td><td>Estela corta y cálida, mezcla alpha. Golpes cuerpo a cuerpo.</td></tr>
+  <tr><td>CyberHologram</td><td>0.10 s</td><td>0.60 s</td><td>8</td><td>Cian aditivo con borde Fresnel y glow; escala 1.03.</td></tr>
+  <tr><td>ShadowNinja</td><td>0.05 s</td><td>0.40 s</td><td>10</td><td>Siluetas oscuras y sólidas; depth prepass para ocultar caras internas.</td></tr>
+  <tr><td>SpeedDash</td><td>0.03 s</td><td>0.25 s</td><td>10</td><td>Estela muy frecuente, corta y pálida, aditiva. Ideal como perfil de dash.</td></tr>
+</table>
+
+<h2 class="page-break">6. Disparadores</h2>
+<h3>6.1 Manual</h3>
+<p>Llama a <code>Spawn()</code> para un fantasma suelto, o a <code>Play()</code> y <code>Stop()</code> para una estela continua. También puedes usar el botón <b>Spawn</b> del Inspector en Play Mode. El script de ejemplo <code>AfterimageKeyboardExample</code> dispara el efecto con teclas.</p>
+
+<h3>6.2 Por velocidad – Speed Afterimage Trigger</h3>
+<p>Crea fantasmas mientras el personaje supera una velocidad. Tiene histéresis: arranca en <b>Start Speed</b> y se detiene por debajo de <b>Stop Speed</b>, así que no parpadea cerca del umbral.</p>
+<table>
+  <tr><th>Campo</th><th>Qué hace</th></tr>
+  <tr><td>Source</td><td><code>MeasureTransform</code>: mide el desplazamiento de un Transform. <code>External</code>: usa los valores que envías con <code>SetSpeed()</code> o <code>SetVelocity()</code>.</td></tr>
+  <tr><td>Measured Transform</td><td>Transform medido. Vacío = el del propio objeto.</td></tr>
+  <tr><td>Ignore Vertical</td><td>Los saltos y caídas no cuentan como velocidad.</td></tr>
+  <tr><td>External Timeout</td><td>Solo con External: tras ese tiempo sin <code>SetSpeed()</code> la velocidad se considera 0.</td></tr>
+  <tr><td>Start / Stop Speed</td><td>Umbrales en m/s (por defecto 6 y 4.5).</td></tr>
+  <tr><td>Min Active Time</td><td>Una vez activo, sigue creando fantasmas al menos este tiempo.</td></tr>
+  <tr><td>Smoothing Time</td><td>Suavizado de la velocidad medida.</td></tr>
+  <tr><td>Max Plausible Speed</td><td>Los saltos más rápidos se tratan como teletransporte y se ignoran.</td></tr>
+  <tr><td>Use Profile Interval / Custom Interval</td><td>Usa el intervalo del perfil o uno propio.</td></tr>
+</table>
+<p>Funciona con cualquier sistema de movimiento: Rigidbody, CharacterController, NavMeshAgent o el tuyo propio. Ejemplo con velocidad externa:</p>
+<pre><span class="k">using</span> CaracolasGames.AfterimageFX;
+
+<span class="k">public class</span> MyMover : MonoBehaviour
+{
+    [SerializeField] SpeedAfterimageTrigger speedTrigger; <span class="c">// Source = External</span>
+    Vector3 velocity;
+
+    <span class="k">void</span> Update()
+    {
+        <span class="c">// ... tu lógica de movimiento calcula 'velocity' ...</span>
+        speedTrigger.SetVelocity(velocity); <span class="c">// o SetSpeed(velocity.magnitude)</span>
+    }
+}</pre>
+<p>Si teletransportas al personaje a mano, llama a <code>ResetMeasurement()</code> para evitar un pico de velocidad. El evento <code>ActiveChanged(bool)</code> avisa cuando el trigger se activa o desactiva.</p>
+
+<h3>6.3 Dash – Afterimage Dash Trigger</h3>
+<p>Crea una ráfaga de fantasmas mientras dura un dash. Puede usar un perfil distinto solo durante el dash, por ejemplo SpeedDash, y al terminar restaura el perfil anterior. Si otro sistema cambió el perfil durante el dash, no lo sobrescribe.</p>
+<pre>dash.Dash(0.35f);   <span class="c">// dash con duración fija</span>
+dash.BeginDash();   <span class="c">// dash abierto ...</span>
+dash.EndDash();     <span class="c">// ... cerrado a mano</span></pre>
+<p><b>Max Dash Duration</b> (por defecto 1 s) cierra cualquier dash olvidado. <code>IsDashing</code> y el evento <code>DashChanged(bool)</code> informan del estado.</p>
+
+<h3>6.4 Animation Events – Afterimage Animation Event Bridge</h3>
+<p>Añade el componente en el objeto que tiene el Animator o el Animation. Puede estar en un hijo, porque busca el controlador y el dash trigger en los padres. Después, en tus clips, crea eventos que llamen a estas funciones:</p>
+<table>
+  <tr><th>Función del evento</th><th>Efecto</th></tr>
+  <tr><td>SpawnFromAnimationEvent</td><td>Un fantasma, creado en LateUpdate para capturar la pose ya animada de ese frame.</td></tr>
+  <tr><td>PlayFromAnimationEvent / StopFromAnimationEvent</td><td>Inicia o detiene la estela.</td></tr>
+  <tr><td>BeginDashFromAnimationEvent / EndDashFromAnimationEvent</td><td>Abre o cierra un dash.</td></tr>
+  <tr><td>DashFromAnimationEvent (float)</td><td>Dash con la duración indicada en el parámetro Float.</td></tr>
+  <tr><td>SetIntensityFromAnimationEvent (float)</td><td>Cambia la intensidad (0–1).</td></tr>
+  <tr><td>SetProfileFromAnimationEvent (Object)</td><td>Cambia de perfil. Pon un AfterimageProfile en el parámetro Object.</td></tr>
+</table>
+
+<h2 class="page-break">7. Personajes con varias piezas</h2>
+<p>Un fantasma puede incluir cuerpo, ropa, pelo, armas y accesorios a la vez:</p>
+<ul>
+  <li><b>Target Renderer</b>: el cuerpo, que también hace de pivote.</li>
+  <li><b>Additional Renderers</b>: otras piezas skinned.</li>
+  <li><b>Static Renderers</b>: piezas rígidas con MeshFilter, como una espada o un casco.</li>
+  <li><b>Ignored Renderers</b>: piezas que no quieres capturar, como auras o efectos.</li>
+</ul>
+<p>Todas las piezas se capturan en el mismo frame, comparten fade y se mueven como una sola silueta con el Offset y la Scale del perfil. Las piezas desactivadas o inactivas se saltan y vuelven a capturarse cuando se reactivan. Si el Target Renderer no está disponible, el pivote pasa a la siguiente pieza válida.</p>
+<p>El Inspector incluye un botón de <b>descubrimiento</b>: lista los renderers hijos que aún no están asignados y te deja elegir cuáles añadir antes de confirmar. No asigna nada por su cuenta.</p>
+
+<h2>8. Shader y materiales</h2>
+<p>Shader <b>Caracolas Games/Afterimage FX/Ghost Unlit</b> (solo URP). Es unlit y transparente, y su opacidad se controla con <code>_GhostColor</code> mediante un MaterialPropertyBlock.</p>
+<table>
+  <tr><th>Propiedad</th><th>Uso</th></tr>
+  <tr><td>Blend Mode</td><td><b>Alpha</b>: silueta translúcida normal. <b>Additive</b>: suma luz, para hologramas y energía.</td></tr>
+  <tr><td>Glow Intensity</td><td>Multiplica el color (HDR). Con Bloom, el fantasma brilla.</td></tr>
+  <tr><td>Fresnel Rim · Rim Color · Rim Power · Core Opacity</td><td>Borde luminoso opcional. Core Opacity controla la opacidad del centro frente al borde.</td></tr>
+  <tr><td>ZTest · Cull</td><td>Prueba de profundidad y caras visibles.</td></tr>
+  <tr><td>Depth Prepass</td><td>Pasada previa de profundidad: oculta las caras internas en siluetas sólidas (ShadowNinja). Tiene un coste extra por objeto.</td></tr>
+</table>
+<div class="note">El shader no escribe profundidad en su pasada principal (ZWrite Off). Los objetos transparentes se ordenan por objeto, no por píxel, así que pueden cruzarse con partículas, agua u otros transparentes. Es una limitación normal de la transparencia en URP.</div>
+<p>Puedes usar tu propio shader si expone <code>_GhostColor</code> (Color). Sin esa propiedad el fantasma aparece, pero no se desvanece.</p>
+
+<h2>9. Herramientas de Editor</h2>
+<ul>
+  <li><b>Inspector del controlador:</b> secciones agrupadas, lista de piezas descubiertas, estado en Play Mode (fantasmas activos, resultado del último spawn, estado de la captura) y botones de depuración: Spawn, Play, Stop y Clear.</li>
+  <li><b>Setup Wizard:</b> añade y configura el controlador y los triggers sin tocar la jerarquía ni los assets. Valida antes de aplicar (errores y avisos) y todo queda en un único Undo. Si lo usas dos veces, reutiliza los componentes que ya existen.</li>
+  <li><b>Interfaz del shader:</b> cambia el modo de mezcla y sincroniza la depth prepass sin editar propiedades internas.</li>
+</ul>
+
+<h2 class="page-break">10. Integración desde código (API)</h2>
+<pre><span class="k">using</span> CaracolasGames.AfterimageFX;
+
+<span class="k">public class</span> AttackFx : MonoBehaviour
+{
+    [SerializeField] AfterimageController afterimage;
+    [SerializeField] AfterimageProfile heavyProfile;
+
+    <span class="k">public void</span> OnHeavyAttack()
+    {
+        afterimage.SetProfile(heavyProfile);
+        afterimage.SetIntensity(<span class="s">1f</span>);
+        afterimage.Play();
+    }
+
+    <span class="k">public void</span> OnAttackEnd() => afterimage.Stop();
+
+    <span class="k">public void</span> OnHit()
+    {
+        <span class="k">if</span> (!afterimage.Spawn())
+            Debug.Log(<span class="s">"No ghost: "</span> + afterimage.LastSpawnResult);
+    }
+}</pre>
+<h3>AfterimageController</h3>
+<table>
+  <tr><th>Miembro</th><th>Descripción</th></tr>
+  <tr><td>bool Spawn()</td><td>Crea un fantasma ahora. Devuelve false si no se pudo y el motivo queda en <code>LastSpawnResult</code>.</td></tr>
+  <tr><td>Play() · Stop() · Stop(mode)</td><td>Estela continua al ritmo de <code>Spawn Interval</code>.</td></tr>
+  <tr><td>ClearGhosts()</td><td>Oculta todos los fantasmas al instante.</td></tr>
+  <tr><td>SetProfile(profile)</td><td>Cambia de perfil (null = el perfil por defecto). El nuevo límite se aplica al momento.</td></tr>
+  <tr><td>SetIntensity(0–1)</td><td>Opacidad de los fantasmas nuevos.</td></tr>
+  <tr><td>TargetRenderer</td><td>Propiedad con el renderer principal.</td></tr>
+  <tr><td>SetAdditionalRenderers · AddRenderer · RemoveRenderer</td><td>Gestión de las piezas skinned. AddRenderer asigna primero el Target si está vacío.</td></tr>
+  <tr><td>SetStaticRenderers · AddStaticRenderer · RemoveStaticRenderer</td><td>Gestión de las piezas rígidas.</td></tr>
+  <tr><td>SetIgnored(renderer, bool) · IsIgnored</td><td>Excluye una pieza.</td></tr>
+  <tr><td>FindUnassignedChildRenderers · FindUnassignedChildStaticRenderers</td><td>Lista los renderers hijos que aún no están asignados, sin asignar nada.</td></tr>
+  <tr><td>IsPlaying · IsConfigured · Profile · Intensity</td><td>Estado actual.</td></tr>
+  <tr><td>ActiveGhostCount · SpawnCount · Stats</td><td>Fantasmas vivos, fantasmas creados y estadísticas del pool.</td></tr>
+  <tr><td>LastSpawnResult · LastCaptureStatus · LastCapturedPieceCount</td><td>Diagnóstico del último spawn.</td></tr>
+</table>
+<h3>Valores de LastSpawnResult</h3>
+<p><code>Spawned</code>, <code>NotConfigured</code> (no hay renderers), <code>NotInPlayMode</code>, <code>ControllerDisabled</code>, <code>ZeroIntensity</code>, <code>ZeroDuration</code>, <code>PoolFull</code> (con DiscardNew), <code>CaptureFailed</code> y <code>AlreadySpawnedThisFrame</code>.</p>
+<h3>Triggers</h3>
+<table>
+  <tr><th>Componente</th><th>API</th></tr>
+  <tr><td>SpeedAfterimageTrigger</td><td><code>SetSpeed(float)</code>, <code>SetVelocity(Vector3)</code>, <code>ResetMeasurement()</code>, <code>IsActive</code>, <code>CurrentSpeed</code>, evento <code>ActiveChanged</code></td></tr>
+  <tr><td>AfterimageDashTrigger</td><td><code>BeginDash()</code>, <code>Dash(float)</code>, <code>EndDash()</code>, <code>IsDashing</code>, <code>DashProfile</code>, <code>MaxDashDuration</code>, evento <code>DashChanged</code></td></tr>
+  <tr><td>AfterimageAnimationEventBridge</td><td>Funciones <code>…FromAnimationEvent</code> (sección 6.4)</td></tr>
+</table>
+
+<h2 class="page-break">11. Escena demo</h2>
+<p>Abre <code>Samples/Scenes/AfterimageFX_Demo.unity</code> y pulsa Play. Un maniquí corre de lado a lado. Puedes controlarlo con el panel de la izquierda o con estas teclas:</p>
+<table>
+  <tr><th>Tecla</th><th>Acción</th></tr>
+  <tr><td>Space</td><td>Un fantasma</td></tr>
+  <tr><td>T</td><td>Estela continua on/off</td></tr>
+  <tr><td>D</td><td>Dash de 0.35 s con el preset SpeedDash</td></tr>
+  <tr><td>C</td><td>Borrar fantasmas</td></tr>
+  <tr><td>↑ / ↓</td><td>Velocidad (0–14 m/s); por encima de 6 m/s se activa la estela automática</td></tr>
+  <tr><td>Q / E</td><td>Intensidad</td></tr>
+  <tr><td>1 – 4</td><td>Cambiar de preset</td></tr>
+  <tr><td>V</td><td>Fila de comparación: los 4 presets a la vez</td></tr>
+  <tr><td>H</td><td>Mostrar u ocultar la ayuda</td></tr>
+</table>
+<p>El maniquí es un <b>placeholder</b> generado por código, sin modelos de terceros. Tiene 5 piezas skinned y una cabeza estática, así que cada fantasma captura 6 piezas. Su animación es procedural, sin Animator. El objeto <i>Hero</i> sirve de ejemplo de configuración: controlador, trigger de velocidad (6 / 4.5 m/s) y trigger de dash.</p>
+
+<h2>12. Rendimiento</h2>
+<ul>
+  <li>Cada fantasma cuesta un <b>BakeMesh por pieza skinned</b>: es lo más caro. Las piezas estáticas son baratas porque solo copian el Transform.</li>
+  <li>El número aproximado de fantasmas simultáneos es <code>Duration ÷ Spawn Interval</code>. Ajusta <b>Max Active Ghosts</b> a ese valor.</li>
+  <li><b>Prewarm</b> crea los fantasmas al inicio para no hacerlo durante el juego.</li>
+  <li>El fade no instancia materiales: usa MaterialPropertyBlock.</li>
+  <li>El dibujo cuesta una draw call por pieza visible. Los modos Additive y Depth Prepass añaden coste de fill-rate.</li>
+  <li>Con muchos personajes, sube el <b>Spawn Interval</b> y reduce el número de piezas capturadas antes de bajar la calidad general.</li>
+</ul>
+<div class="warn">Todavía no hay cifras de rendimiento medidas en hardware real. Se publicarán tras el benchmark con Unity Profiler. Esta guía no inventa FPS.</div>
+
+<h2>13. Solución de problemas</h2>
+<table>
+  <tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+  <tr><td>No aparece ningún fantasma</td><td>Revisa <code>LastSpawnResult</code> en la sección Debug del Inspector. Lo más habitual es <code>NotConfigured</code> (asigna el Target Renderer), <code>ZeroIntensity</code> o <code>ZeroDuration</code>.</td></tr>
+  <tr><td>El fantasma no se desvanece</td><td>El perfil no tiene material o su shader no expone <code>_GhostColor</code>. Usa los materiales incluidos.</td></tr>
+  <tr><td>Se ven caras internas</td><td>Usa el modo Alpha con <b>Depth Prepass</b> activado, como en el preset ShadowNinja.</td></tr>
+  <tr><td>El glow no brilla</td><td>Activa el post-procesado en la cámara y añade un Volume con Bloom.</td></tr>
+  <tr><td>Falta una pieza</td><td>La pieza está desactivada, inactiva o en Ignored Renderers, o es un MeshRenderer sin MeshFilter.</td></tr>
+  <tr><td>El trigger de velocidad parpadea</td><td>Separa más Start Speed y Stop Speed, o sube Min Active Time o Smoothing Time.</td></tr>
+  <tr><td>Hay un fantasma fuera de sitio tras un teletransporte</td><td>Llama a <code>ResetMeasurement()</code> después de mover al personaje a mano.</td></tr>
+  <tr><td>Un rig escalado se ve deformado</td><td>Activa <b>Bake Scale Into Vertices</b>.</td></tr>
+  <tr><td>El dash no termina</td><td>Falta el EndDash. Usa <code>Dash(segundos)</code> o deja <b>Max Dash Duration</b> mayor que 0.</td></tr>
+</table>
+
+<h2>14. Limitaciones conocidas</h2>
+<ul>
+  <li>Solo funciona con URP. No es compatible con HDRP ni con Built-in.</li>
+  <li>La transparencia se ordena por objeto y puede haber cruces con otros objetos transparentes.</li>
+  <li>Sin material de fantasma no hay fade.</li>
+  <li>Al añadir el controlador por código, el prewarm inicial usa el perfil por defecto hasta que llamas a <code>SetProfile</code>. No provoca fugas, pero son creaciones de más.</li>
+  <li>El aspecto visual, las builds de Player y los dispositivos móviles están pendientes de verificar. Los tests automáticos (EditMode 173, PlayMode 80) comprueban datos, no imagen.</li>
+  <li>No se han medido todavía las cifras de rendimiento.</li>
+</ul>
+
+</body>
+</html>
