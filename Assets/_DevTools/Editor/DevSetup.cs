@@ -2,7 +2,6 @@ using CaracolasGames.AfterimageFX.Samples;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace CaracolasGames.AfterimageFX.DevTools
 {
@@ -13,47 +12,36 @@ namespace CaracolasGames.AfterimageFX.DevTools
     public static class DevSetup
     {
         private const string Root = "Assets/CaracolasGames/AfterimageFX";
-        public const string GhostMaterialPath = Root + "/Materials/AfterimageGhost_URPUnlit_Provisional.mat";
+        public const string GhostMaterialPath = Root + "/Materials/AfterimageGhost_Default.mat";
+        private const string ObsoleteGhostMaterialPath = Root + "/Materials/AfterimageGhost_URPUnlit_Provisional.mat";
+        private const string ObsoletePhase3Scene = Root + "/Samples/Scenes/Dev_Phase3_Representation.unity";
         private const string SampleMaterials = Root + "/Samples/Materials";
-        private const string Phase3Scene = Root + "/Samples/Scenes/Dev_Phase3_Representation.unity";
+        private const string DevScene = Root + "/Samples/Scenes/Dev_Ghosts.unity";
 
-        [MenuItem("Tools/Afterimage FX Dev/Create Phase 3 Assets")]
-        public static void CreatePhase3Assets()
+        [MenuItem("Tools/Afterimage FX Dev/Create Dev Assets")]
+        public static void CreateDevAssets()
         {
             EnsureFolder(Root + "/Materials");
             EnsureFolder(SampleMaterials);
             EnsureFolder(Root + "/Samples/Scenes");
 
-            Material ghost = CreateTransparentUnlit(GhostMaterialPath, new Color(0.35f, 0.85f, 1f, 0.45f));
+            AssetDatabase.DeleteAsset(ObsoleteGhostMaterialPath);
+            AssetDatabase.DeleteAsset(ObsoletePhase3Scene);
+
+            Material ghost = CreateGhost(GhostMaterialPath, new Color(0.35f, 0.85f, 1f, 1f));
             Material lower = CreateLit(SampleMaterials + "/Placeholder_Lower.mat", new Color(0.85f, 0.3f, 0.25f));
             Material upper = CreateLit(SampleMaterials + "/Placeholder_Upper.mat", new Color(0.95f, 0.8f, 0.3f));
             AssetDatabase.SaveAssets();
 
-            CreatePhase3Scene(ghost, lower, upper);
-            Debug.Log("[Afterimage FX Dev] Phase 3 assets created.");
+            CreateDevScene(ghost, lower, upper);
+            Debug.Log("[Afterimage FX Dev] Dev assets created.");
         }
 
-        /// <summary>
-        /// URP/Unlit configured as Transparent + Alpha blend. Fade target: _BaseColor (alpha channel).
-        /// These are the same values the URP material inspector writes for that setup.
-        /// </summary>
-        private static Material CreateTransparentUnlit(string path, Color color)
+        /// <summary>Material using the included ghost shader. Fade target: _GhostColor.</summary>
+        private static Material CreateGhost(string path, Color color)
         {
-            Material mat = LoadOrCreate(path, "Universal Render Pipeline/Unlit");
-            mat.SetFloat("_Surface", 1f);          // Transparent
-            mat.SetFloat("_Blend", 0f);            // Alpha
-            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_ZWrite", 0f);
-            mat.SetFloat("_Cull", (float)CullMode.Back);
-            mat.SetFloat("_AlphaClip", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.DisableKeyword("_ALPHATEST_ON");
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.renderQueue = (int)RenderQueue.Transparent;
-            mat.SetColor("_BaseColor", color);
+            Material mat = LoadOrCreate(path, "Caracolas Games/Afterimage FX/Ghost Unlit");
+            mat.SetColor("_GhostColor", color);
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -83,7 +71,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             return mat;
         }
 
-        private static void CreatePhase3Scene(Material ghost, Material lower, Material upper)
+        private static void CreateDevScene(Material ghost, Material lower, Material upper)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -97,7 +85,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             CreateRigWithProbe("Rig A - ghost override material", new Vector3(-4f, 0f, 0f), lower, upper, ghost);
             CreateRigWithProbe("Rig B - original materials", new Vector3(4f, 0f, 0f), lower, upper, null);
 
-            EditorSceneManager.SaveScene(scene, Phase3Scene);
+            EditorSceneManager.SaveScene(scene, DevScene);
         }
 
         private static void CreateRigWithProbe(string name, Vector3 position, Material lower, Material upper, Material ghost)

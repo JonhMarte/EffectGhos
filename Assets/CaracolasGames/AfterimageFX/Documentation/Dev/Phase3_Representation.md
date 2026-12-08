@@ -59,3 +59,5 @@ Test Runner > EditMode > Run All (38 tests: 23 de captura + 15 de instancia).
    - En la jerarquía, cada `Capture Preview N` solo tiene un hijo `Ghost Piece` (MeshFilter + MeshRenderer), sin Animator ni huesos.
    - Sal de Play: no quedan objetos `Capture Preview` en la jerarquía.
 4. Opcional: en un rig, cambia *Override Material* o la escala del GameObject durante Play.
+
+> **Actualización Fase 4:** el material provisional URP Unlit y la escena `Dev_Phase3_Representation` se han sustituido por `Materials/AfterimageGhost_Default.mat` (shader propio `Ghost Unlit`) y `Samples/Scenes/Dev_Ghosts.unity`. Ver `Phase4_FadeLifecycle.md`.

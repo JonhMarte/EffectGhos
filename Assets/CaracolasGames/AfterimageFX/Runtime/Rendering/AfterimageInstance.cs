@@ -34,6 +34,12 @@ namespace CaracolasGames.AfterimageFX
         private MeshRenderer _meshRenderer;
         private Mesh _mesh;
         private readonly List<Material> _materials = new List<Material>(4); // reused, no per-capture allocation
+        private AfterimageFadeSettings _fade;
+        private float _startTime;
+
+        // Scratch block shared by every instance (main thread only). SetPropertyBlock copies its
+        // values, so one block serves all renderers without per-ghost allocations or material instances.
+        private static MaterialPropertyBlock s_Block;
 
         /// <summary>The mesh owned by this instance. Valid until the instance is destroyed.</summary>
         public Mesh Mesh => _mesh;
@@ -110,13 +116,90 @@ namespace CaracolasGames.AfterimageFX
             return CaptureFrom(source, overrideMaterial, CaptureOptions.Default);
         }
 
-        /// <summary>Stop drawing the ghost. The mesh and GameObject are kept for reuse.</summary>
+        /// <summary>
+        /// Start the fade of the captured pose, timed with the settings' own clock.
+        /// </summary>
+        /// <returns>False (and the ghost hidden) if nothing was captured or the duration is 0.</returns>
+        public bool Begin(in AfterimageFadeSettings settings)
+        {
+            return Begin(settings, settings.Now);
+        }
+
+        /// <summary>
+        /// Start the fade of the captured pose at <paramref name="startTime"/>. Subsequent
+        /// <see cref="Tick(float)"/> calls must use the same clock.
+        /// </summary>
+        /// <returns>False (and the ghost hidden) if nothing was captured or the duration is 0.</returns>
+        public bool Begin(in AfterimageFadeSettings settings, float startTime)
+        {
+            if (!IsVisible || settings.Duration <= 0f)
+            {
+                Hide();
+                return false;
+            }
+
+            _fade = settings;
+            _startTime = startTime;
+            IsPlaying = true;
+            ApplyColor(_fade.Evaluate(0f));
+            return true;
+        }
+
+        /// <summary>Advance the fade using the settings' own clock.</summary>
+        public bool Tick()
+        {
+            return Tick(_fade.Now);
+        }
+
+        /// <summary>
+        /// Advance the fade to <paramref name="now"/>. When the life is over the ghost is hidden.
+        /// </summary>
+        /// <returns>True while the ghost is still alive.</returns>
+        public bool Tick(float now)
+        {
+            if (!IsPlaying)
+            {
+                return false;
+            }
+
+            float age = (now - _startTime) / _fade.Duration;
+            if (age >= 1f)
+            {
+                Hide();
+                return false;
+            }
+
+            ApplyColor(_fade.Evaluate(age)); // Evaluate clamps negative ages to 0
+            return true;
+        }
+
+        /// <summary>True between a successful <see cref="Begin(in AfterimageFadeSettings, float)"/> and the end of the fade.</summary>
+        public bool IsPlaying { get; private set; }
+
+        /// <summary>Color last written to <c>_GhostColor</c> (alpha = current opacity).</summary>
+        public Color CurrentColor { get; private set; }
+
+        /// <summary>
+        /// Stop drawing the ghost and end its fade. The mesh and GameObject are kept for reuse.
+        /// The per-renderer property block is cleared so a reused ghost starts clean.
+        /// </summary>
         public void Hide()
         {
+            IsPlaying = false;
             if (_meshRenderer != null)
             {
                 _meshRenderer.enabled = false;
+                _meshRenderer.SetPropertyBlock(null);
             }
+        }
+
+        private void ApplyColor(Color color)
+        {
+            CurrentColor = color;
+            s_Block ??= new MaterialPropertyBlock();
+            s_Block.Clear();
+            s_Block.SetColor(AfterimageShaderProperties.GhostColor, color);
+            _meshRenderer.SetPropertyBlock(s_Block); // copies the values; the block can be reused
         }
 
         private void ApplyPose(in CapturedPose pose)
