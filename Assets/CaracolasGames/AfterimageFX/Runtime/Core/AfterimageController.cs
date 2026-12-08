@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CaracolasGames.AfterimageFX
@@ -24,6 +25,12 @@ namespace CaracolasGames.AfterimageFX
     /// <para><b>Timing:</b> continuous ghosts are captured in LateUpdate, after the Animator has posed
     /// the character this frame. A <see cref="Spawn"/> call from Update captures the pose the character
     /// had at the end of the previous frame.</para>
+    /// <para><b>Several renderers:</b> body, clothes, hair, armour and accessories can each be a
+    /// SkinnedMeshRenderer. Put the main one in Target Renderer and the rest in Additional Renderers; every
+    /// ghost then contains all of them as one logical instance (same fade, same lifetime, released together).
+    /// Disabled renderers, inactive GameObjects and entries listed in Ignored Renderers are skipped at
+    /// capture time. <see cref="FindUnassignedChildRenderers"/> lists candidates without assigning them, so the
+    /// user can confirm the selection.</para>
     /// <para><b>Ownership:</b> the controller owns an <see cref="AfterimagePool"/> (ghost GameObjects,
     /// their meshes and their container) and destroys it in OnDestroy. Profiles and materials are
     /// assets owned by the user and are never modified.</para>
@@ -32,8 +39,14 @@ namespace CaracolasGames.AfterimageFX
     [DisallowMultipleComponent]
     public sealed class AfterimageController : MonoBehaviour
     {
-        [SerializeField, Tooltip("Renderer whose pose is copied into each ghost.")]
+        [SerializeField, Tooltip("Main renderer whose pose is copied into each ghost. It is also the pivot for the profile Offset and Scale.")]
         private SkinnedMeshRenderer targetRenderer;
+
+        [SerializeField, Tooltip("Other renderers of the same character (clothes, hair, armour, accessories). Captured into the same ghost.")]
+        private List<SkinnedMeshRenderer> additionalRenderers = new List<SkinnedMeshRenderer>();
+
+        [SerializeField, Tooltip("Renderers never captured, even if listed above, and never suggested by child discovery.")]
+        private List<SkinnedMeshRenderer> ignoredRenderers = new List<SkinnedMeshRenderer>();
 
         [SerializeField, Tooltip("Look, timing and limits. Empty = built-in default (no material, no fade).")]
         private AfterimageProfile profile;
@@ -59,14 +72,15 @@ namespace CaracolasGames.AfterimageFX
         private bool _warnedMissingRenderer;
         private bool _warnedMissingProfile;
         private int _lastSpawnFrame = -1;
+        private readonly List<SkinnedMeshRenderer> _captureList = new List<SkinnedMeshRenderer>(8);
 
         // ---- state -----------------------------------------------------------------
 
         /// <summary>True while ghosts are spawned continuously.</summary>
         public bool IsPlaying { get; private set; }
 
-        /// <summary>True when a target renderer is assigned and alive.</summary>
-        public bool IsConfigured => targetRenderer != null;
+        /// <summary>True when at least one renderer (main or additional) is assigned and alive.</summary>
+        public bool IsConfigured => targetRenderer != null || HasAnyAdditional();
 
         /// <summary>Result of the last <see cref="Spawn"/> (manual or continuous).</summary>
         public AfterimageSpawnResult LastSpawnResult { get; private set; } = AfterimageSpawnResult.Spawned;
@@ -85,6 +99,15 @@ namespace CaracolasGames.AfterimageFX
 
         /// <summary>True when no profile is assigned and the built-in default is used.</summary>
         public bool UsesDefaultProfile => profile == null;
+
+        /// <summary>Renderers captured by the last successful spawn (pieces of that ghost).</summary>
+        public int LastCapturedPieceCount { get; private set; }
+
+        /// <summary>Other renderers captured into the same ghost. Edit with <see cref="SetAdditionalRenderers"/>, <see cref="AddRenderer"/> and <see cref="RemoveRenderer"/>.</summary>
+        public IReadOnlyList<SkinnedMeshRenderer> AdditionalRenderers => additionalRenderers;
+
+        /// <summary>Renderers excluded from capture and from discovery.</summary>
+        public IReadOnlyList<SkinnedMeshRenderer> IgnoredRenderers => ignoredRenderers;
 
         /// <summary>Renderer copied into each ghost.</summary>
         public SkinnedMeshRenderer TargetRenderer
@@ -182,6 +205,100 @@ namespace CaracolasGames.AfterimageFX
             ApplyProfileLimits();
         }
 
+        /// <summary>Replace the additional renderers (null entries and duplicates are dropped).</summary>
+        public void SetAdditionalRenderers(IEnumerable<SkinnedMeshRenderer> renderers)
+        {
+            additionalRenderers.Clear();
+            if (renderers != null)
+            {
+                foreach (SkinnedMeshRenderer r in renderers)
+                {
+                    AddRenderer(r);
+                }
+            }
+
+            _warnedMissingRenderer = false;
+        }
+
+        /// <summary>
+        /// Add a renderer to the ghost (as additional, or as Target Renderer when none is set).
+        /// </summary>
+        /// <returns>False if it is null or already assigned.</returns>
+        public bool AddRenderer(SkinnedMeshRenderer renderer)
+        {
+            if (renderer == null || renderer == targetRenderer || additionalRenderers.Contains(renderer))
+            {
+                return false;
+            }
+
+            if (targetRenderer == null)
+            {
+                targetRenderer = renderer;
+            }
+            else
+            {
+                additionalRenderers.Add(renderer);
+            }
+
+            _warnedMissingRenderer = false;
+            return true;
+        }
+
+        /// <summary>Remove a renderer from the additional list (the Target Renderer is not touched).</summary>
+        public bool RemoveRenderer(SkinnedMeshRenderer renderer)
+        {
+            return renderer != null && additionalRenderers.Remove(renderer);
+        }
+
+        /// <summary>Exclude (<paramref name="ignored"/> true) or re-include a renderer.</summary>
+        public void SetIgnored(SkinnedMeshRenderer renderer, bool ignored)
+        {
+            if (renderer == null)
+            {
+                return;
+            }
+
+            if (ignored && !ignoredRenderers.Contains(renderer))
+            {
+                ignoredRenderers.Add(renderer);
+            }
+            else if (!ignored)
+            {
+                ignoredRenderers.Remove(renderer);
+            }
+        }
+
+        /// <summary>True when <paramref name="renderer"/> is in Ignored Renderers.</summary>
+        public bool IsIgnored(SkinnedMeshRenderer renderer)
+        {
+            return renderer != null && ignoredRenderers.Contains(renderer);
+        }
+
+        /// <summary>
+        /// List the SkinnedMeshRenderers under this GameObject that are not assigned and not ignored.
+        /// Nothing is assigned: show the list to the user and pass the confirmed ones to
+        /// <see cref="AddRenderer"/> or <see cref="SetAdditionalRenderers"/>.
+        /// </summary>
+        /// <param name="results">Cleared and filled with the candidates, in hierarchy order.</param>
+        /// <param name="includeInactive">Also list renderers on inactive GameObjects.</param>
+        public void FindUnassignedChildRenderers(List<SkinnedMeshRenderer> results, bool includeInactive = false)
+        {
+            if (results == null)
+            {
+                return;
+            }
+
+            GetComponentsInChildren(includeInactive, results);
+            for (int i = results.Count - 1; i >= 0; i--)
+            {
+                SkinnedMeshRenderer r = results[i];
+                if (r == targetRenderer || additionalRenderers.Contains(r) || ignoredRenderers.Contains(r))
+                {
+                    results.RemoveAt(i);
+                }
+            }
+        }
+
         // ---- Unity lifecycle -------------------------------------------------------
 
         private void Awake()
@@ -245,12 +362,12 @@ namespace CaracolasGames.AfterimageFX
                 return AfterimageSpawnResult.ControllerDisabled;
             }
 
-            if (targetRenderer == null)
+            if (!IsConfigured)
             {
                 if (!_warnedMissingRenderer)
                 {
                     _warnedMissingRenderer = true;
-                    Debug.LogWarning($"[Afterimage FX] '{name}': no Target Renderer assigned; ghosts are not spawned.", this);
+                    Debug.LogWarning($"[Afterimage FX] '{name}': no Target Renderer or Additional Renderers assigned; ghosts are not spawned.", this);
                 }
 
                 return AfterimageSpawnResult.NotConfigured;
@@ -286,7 +403,7 @@ namespace CaracolasGames.AfterimageFX
             }
 
             var options = new CaptureOptions(bakeScaleIntoVertices, recalculateBounds: false, allowDisabledRenderer: false);
-            LastCaptureStatus = ghost.CaptureFrom(targetRenderer, p.Material, options, p.ToPlacement());
+            LastCaptureStatus = Capture(ghost, p, options);
             if (LastCaptureStatus != CaptureStatus.Success)
             {
                 _pool.Activate(ghost); // not playing → straight back to the pool
@@ -298,6 +415,60 @@ namespace CaracolasGames.AfterimageFX
             _lastSpawnFrame = Time.frameCount;
             SpawnCount++;
             return AfterimageSpawnResult.Spawned;
+        }
+
+        private CaptureStatus Capture(AfterimageInstance ghost, AfterimageProfile p, in CaptureOptions options)
+        {
+            BuildCaptureList();
+            AfterimagePlacement placement = p.ToPlacement();
+            CaptureStatus status;
+
+            if (_captureList.Count == 1)
+            {
+                // Single renderer: keep the detailed failure reason (disabled, inactive, no mesh…).
+                status = ghost.CaptureFrom(_captureList[0], p.Material, options, placement);
+                LastCapturedPieceCount = status == CaptureStatus.Success ? 1 : 0;
+            }
+            else
+            {
+                status = ghost.CaptureFrom(_captureList, p.Material, options, placement, out int pieces);
+                LastCapturedPieceCount = pieces;
+            }
+
+            _captureList.Clear(); // do not keep references alive between spawns
+            return status;
+        }
+
+        /// <summary>Target Renderer first (pivot), then the additional ones, minus ignored entries.</summary>
+        private void BuildCaptureList()
+        {
+            _captureList.Clear();
+            if (targetRenderer != null && !ignoredRenderers.Contains(targetRenderer))
+            {
+                _captureList.Add(targetRenderer);
+            }
+
+            for (int i = 0; i < additionalRenderers.Count; i++)
+            {
+                SkinnedMeshRenderer r = additionalRenderers[i];
+                if (r != null && !ignoredRenderers.Contains(r))
+                {
+                    _captureList.Add(r);
+                }
+            }
+        }
+
+        private bool HasAnyAdditional()
+        {
+            for (int i = 0; i < additionalRenderers.Count; i++)
+            {
+                if (additionalRenderers[i] != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private AfterimageFadeSettings FadeWithIntensity(AfterimageProfile p)

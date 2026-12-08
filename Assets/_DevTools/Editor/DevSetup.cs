@@ -218,6 +218,8 @@ namespace CaracolasGames.AfterimageFX.DevTools
             var animator = animated.AddComponent<Animator>();
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(DashControllerPath);
 
+            CreateMultiRendererRig(new Vector3(7f, 0f, -8f), presets[1], lower, upper);
+
             EditorSceneManager.SaveScene(scene, DevScene);
         }
 
@@ -235,6 +237,56 @@ namespace CaracolasGames.AfterimageFX.DevTools
             rigSo.ApplyModifiedPropertiesWithoutUndo();
 
             return rigGo;
+        }
+
+        /// <summary>
+        /// Character made of several SkinnedMeshRenderers: body (Target Renderer, moves along a path),
+        /// cape, hair and sword (Additional), a disabled shield (skipped) and an ignored aura.
+        /// </summary>
+        private static void CreateMultiRendererRig(Vector3 position, AfterimageProfile profile, Material lower, Material upper)
+        {
+            GameObject body = CreateRig("Rig - Multi Renderer (body + cape + hair + sword)", position, lower, upper);
+            AddController(body, profile, playOnEnable: true);
+
+            SkinnedMeshRenderer cape = CreatePart(body, "Cape", new Vector3(0f, 0.3f, -0.35f), 1.5f, 0.12f, upper, lower);
+            SkinnedMeshRenderer hair = CreatePart(body, "Hair", new Vector3(0f, 2f, 0f), 0.35f, 0.32f, upper, upper);
+            SkinnedMeshRenderer sword = CreatePart(body, "Sword", new Vector3(0.45f, 0.7f, 0.1f), 1.3f, 0.05f, lower, lower);
+            SkinnedMeshRenderer shield = CreatePart(body, "Shield (renderer disabled)", new Vector3(-0.45f, 0.8f, 0f), 0.7f, 0.3f, lower, lower);
+            shield.enabled = false;
+            SkinnedMeshRenderer aura = CreatePart(body, "Aura (ignored)", new Vector3(0f, -0.05f, 0f), 0.1f, 0.8f, upper, upper);
+
+            var so = new SerializedObject(body.GetComponent<AfterimageController>());
+            SetList(so.FindProperty("additionalRenderers"), cape, hair, sword, shield, aura);
+            SetList(so.FindProperty("ignoredRenderers"), aura);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SkinnedMeshRenderer CreatePart(GameObject parent, string name, Vector3 localPosition,
+            float height, float radius, Material lower, Material upper)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = localPosition;
+            var smr = go.AddComponent<SkinnedMeshRenderer>();
+            var rig = go.AddComponent<ProceduralSkinnedTestRig>();
+            var so = new SerializedObject(rig);
+            so.FindProperty("lowerMaterial").objectReferenceValue = lower;
+            so.FindProperty("upperMaterial").objectReferenceValue = upper;
+            so.FindProperty("pathRadius").floatValue = 0f; // follows the body
+            so.FindProperty("height").floatValue = height;
+            so.FindProperty("radius").floatValue = radius;
+            so.FindProperty("boneCount").intValue = 3;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return smr;
+        }
+
+        private static void SetList(SerializedProperty list, params Object[] items)
+        {
+            list.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            }
         }
 
         private static void AddSpeedTrigger(GameObject rigGo, SpeedAfterimageTrigger.SpeedSource source)

@@ -32,5 +32,11 @@ namespace CaracolasGames.AfterimageFX
         /// overwrite the character's mesh (possibly an asset), so it is refused.
         /// </summary>
         TargetIsSourceMesh,
+
+        /// <summary>
+        /// Multi-renderer capture: no source could be captured (the list is empty, or every renderer
+        /// is null, disabled, inactive or invalid).
+        /// </summary>
+        NoSources,
     }
 }

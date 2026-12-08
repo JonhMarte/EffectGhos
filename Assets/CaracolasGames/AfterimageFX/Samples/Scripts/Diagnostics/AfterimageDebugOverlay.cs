@@ -46,7 +46,7 @@ namespace CaracolasGames.AfterimageFX.Samples
             AfterimagePoolStats s = controller.Stats;
             string text =
                 $"{controller.Profile.name}  {(controller.IsPlaying ? "PLAYING" : "stopped")}  x{controller.Intensity:0.0}\n" +
-                $"active {s.Active}/{controller.Profile.MaxActiveGhosts}  pooled {s.Inactive}  last {controller.LastSpawnResult}\n" +
+                $"active {s.Active}/{controller.Profile.MaxActiveGhosts}  pooled {s.Inactive}  pieces {controller.LastCapturedPieceCount}  last {controller.LastSpawnResult}\n" +
                 $"spawned {controller.SpawnCount}  created {s.Created}  recycled {s.Recycled}  discarded {s.Discarded}" +
                 (_speedTrigger != null
                     ? $"\nspeed {_speedTrigger.CurrentSpeed:0.0} m/s ({_speedTrigger.Source})  {(_speedTrigger.IsActive ? "ON" : "off")}"
