@@ -2,7 +2,8 @@
     "name": "CaracolasGames.AfterimageFX.DevTools.Runtime",
     "rootNamespace": "CaracolasGames.AfterimageFX.DevTools",
     "references": [
-        "CaracolasGames.AfterimageFX"
+        "CaracolasGames.AfterimageFX",
+        "CaracolasGames.AfterimageFX.Samples"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

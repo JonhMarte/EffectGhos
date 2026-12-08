@@ -226,12 +226,10 @@ namespace CaracolasGames.AfterimageFX
 
         private float Interval()
         {
-            if (useProfileInterval && controller != null)
-            {
-                return controller.Profile.SpawnInterval;
-            }
-
-            return Mathf.Max(AfterimageProfile.MinSpawnInterval, customInterval);
+            float interval = useProfileInterval && controller != null
+                ? controller.Profile.SpawnInterval
+                : Mathf.Max(AfterimageProfile.MinSpawnInterval, customInterval);
+            return AfterimageQuality.ScaleInterval(interval);
         }
 
         private void ApplySettings()

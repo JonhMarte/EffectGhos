@@ -150,6 +150,55 @@ namespace CaracolasGames.AfterimageFX.DevTools
             Debug.Log("[Afterimage FX Dev] Demo scene created: " + DemoScene);
         }
 
+        public const string BenchmarkScene = "Assets/_DevTools/Scenes/AfterimageFX_Benchmark.unity";
+        private const string BenchmarkPrefab = "Assets/_DevTools/Benchmark/BenchmarkMannequin.prefab";
+
+        /// <summary>
+        /// Dev-only benchmark scene: one mannequin prefab (same rig as the demo) instantiated N times by
+        /// <see cref="AfterimageBenchmark"/>. Requires <see cref="Build"/> to have created the mannequin assets.
+        /// </summary>
+        [MenuItem("Tools/Afterimage FX Dev/Create Benchmark Scene")]
+        public static void BuildBenchmark()
+        {
+            EnsureFolder("Assets/_DevTools/Benchmark");
+            EnsureFolder("Assets/_DevTools/Scenes");
+
+            var presets = new AfterimageProfile[PresetNames.Length];
+            for (int i = 0; i < presets.Length; i++)
+            {
+                presets[i] = Load<AfterimageProfile>($"{Root}/Presets/AfterimageProfile_{PresetNames[i]}.asset");
+            }
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+            // Prefab: a demo mannequin with mover, animator and a stopped controller (the benchmark calls Play).
+            Mannequin m = BuildMannequin("Benchmark Mannequin", Vector3.zero);
+            AddMover(m, 4f);
+            AddController(m, presets[0], playOnEnable: false);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(m.Root, BenchmarkPrefab);
+            Object.DestroyImmediate(m.Root);
+
+            Camera cam = Camera.main;
+            cam.transform.position = new Vector3(0f, 14f, -10f);
+            cam.transform.LookAt(new Vector3(0f, 0f, 5f));
+
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.position = new Vector3(0f, 0f, 6f);
+            ground.transform.localScale = new Vector3(2.5f, 1f, 2f);
+            ground.GetComponent<MeshRenderer>().sharedMaterial = Load<Material>(SettingsFolder + "/Demo_Ground.mat");
+
+            var bench = new GameObject("Benchmark").AddComponent<AfterimageBenchmark>();
+            Set(bench, so =>
+            {
+                so.FindProperty("characterPrefab").objectReferenceValue = prefab;
+                SetArray(so.FindProperty("presets"), presets);
+            });
+
+            EditorSceneManager.SaveScene(scene, BenchmarkScene);
+            Debug.Log("[Afterimage FX Dev] Benchmark scene created: " + BenchmarkScene);
+        }
+
         // ---- mannequin -----------------------------------------------------------------
 
         private static Mannequin BuildMannequin(string name, Vector3 position)

@@ -32,6 +32,12 @@ namespace CaracolasGames.AfterimageFX
         /// the same pose, so it is skipped.
         /// </summary>
         AlreadySpawnedThisFrame,
+
+        /// <summary>
+        /// The project-wide <see cref="AfterimageQuality.MaxCapturesPerFrame"/> budget was already used this
+        /// frame. A playing controller retries on the next frame.
+        /// </summary>
+        FrameBudgetExceeded,
     }
 
     /// <summary>What <see cref="AfterimageController.Stop()"/> does with ghosts already on screen.</summary>

@@ -92,6 +92,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
 
             CreateDevScene(presets, lower, upper);
             DemoSceneBuilder.Build();
+            DemoSceneBuilder.BuildBenchmark();
             Debug.Log("[Afterimage FX Dev] Dev assets created.");
         }
 

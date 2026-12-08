@@ -299,7 +299,7 @@ dash.EndDash();     <span class="c">// ... cerrado a mano</span></pre>
   <tr><td>LastSpawnResult · LastCaptureStatus · LastCapturedPieceCount</td><td>Diagnóstico del último spawn.</td></tr>
 </table>
 <h3>Valores de LastSpawnResult</h3>
-<p><code>Spawned</code>, <code>NotConfigured</code> (no hay renderers), <code>NotInPlayMode</code>, <code>ControllerDisabled</code>, <code>ZeroIntensity</code>, <code>ZeroDuration</code>, <code>PoolFull</code> (con DiscardNew), <code>CaptureFailed</code> y <code>AlreadySpawnedThisFrame</code>.</p>
+<p><code>Spawned</code>, <code>NotConfigured</code> (no hay renderers), <code>NotInPlayMode</code>, <code>ControllerDisabled</code>, <code>ZeroIntensity</code>, <code>ZeroDuration</code>, <code>PoolFull</code> (con DiscardNew), <code>CaptureFailed</code> , <code>AlreadySpawnedThisFrame</code> y <code>FrameBudgetExceeded</code> (presupuesto global agotado; ver sección 12).</p>
 <h3>Triggers</h3>
 <table>
   <tr><th>Componente</th><th>API</th></tr>
@@ -328,8 +328,11 @@ dash.EndDash();     <span class="c">// ... cerrado a mano</span></pre>
 <ul>
   <li>Cada fantasma cuesta un <b>BakeMesh por pieza skinned</b>: es lo más caro. Las piezas estáticas son baratas porque solo copian el Transform.</li>
   <li>El número aproximado de fantasmas simultáneos es <code>Duration ÷ Spawn Interval</code>. Ajusta <b>Max Active Ghosts</b> a ese valor.</li>
-  <li><b>Prewarm</b> crea los fantasmas al inicio para no hacerlo durante el juego.</li>
-  <li>El fade no instancia materiales: usa MaterialPropertyBlock.</li>
+  <li><b>Prewarm</b> crea los fantasmas en <code>Start</code>, con el perfil ya asignado, para no crearlos durante el juego.</li>
+  <li>En estado estable, <code>Spawn()</code> y las llamadas de control no asignan memoria gestionada (0 bytes, verificado por tests).</li>
+  <li><b>Límites globales</b> (<code>AfterimageQuality</code>, desde tu código): <code>MaxCapturesPerFrame</code> limita las capturas por frame de todos los personajes juntos (0 = sin límite), y <code>SpawnIntervalMultiplier</code> (1–100) alarga todos los intervalos sin tocar los perfiles. Ejemplo para móvil: 4 capturas por frame y multiplicador 1.5.</li>
+  <li>Marcadores del Profiler: <code>AfterimageFX.Capture</code> y <code>AfterimageFX.Tick</code>.</li>
+  <li>El fade no instancia materiales: usa MaterialPropertyBlock. En URP, los renderers con MaterialPropertyBlock no se agrupan con el SRP Batcher; compruébalo con el Frame Debugger en tu dispositivo.</li>
   <li>El dibujo cuesta una draw call por pieza visible. Los modos Additive y Depth Prepass añaden coste de fill-rate.</li>
   <li>Con muchos personajes, sube el <b>Spawn Interval</b> y reduce el número de piezas capturadas antes de bajar la calidad general.</li>
 </ul>
@@ -354,8 +357,7 @@ dash.EndDash();     <span class="c">// ... cerrado a mano</span></pre>
   <li>Solo funciona con URP. No es compatible con HDRP ni con Built-in.</li>
   <li>La transparencia se ordena por objeto y puede haber cruces con otros objetos transparentes.</li>
   <li>Sin material de fantasma no hay fade.</li>
-  <li>Al añadir el controlador por código, el prewarm inicial usa el perfil por defecto hasta que llamas a <code>SetProfile</code>. No provoca fugas, pero son creaciones de más.</li>
-  <li>El aspecto visual, las builds de Player y los dispositivos móviles están pendientes de verificar. Los tests automáticos (EditMode 173, PlayMode 80) comprueban datos, no imagen.</li>
+  <li>El aspecto visual, las builds de Player y los dispositivos móviles están pendientes de verificar. Los tests automáticos (EditMode 173, PlayMode 87) comprueban datos, no imagen.</li>
   <li>No se han medido todavía las cifras de rendimiento.</li>
 </ul>
 

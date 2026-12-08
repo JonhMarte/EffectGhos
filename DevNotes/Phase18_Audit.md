@@ -36,7 +36,7 @@ Alcance: el paquete es la carpeta `Assets/CaracolasGames/AfterimageFX`. No se ha
 
 1. **Documentación en inglés** (Fase 17).
 2. **QA manual** de la matriz de la Fase 15 (M1–M16): como mínimo aspecto visual, proyecto limpio (M13) y Player build (M14).
-3. **Profiling** (Fase 16), incluida la observación del prewarm al añadir el componente por código. No se pueden anunciar cifras de rendimiento sin medirlas.
+3. **Mediciones de rendimiento en hardware real** con el benchmark de la Fase 16 (la auditoría, el arreglo del prewarm y los límites ya están hechos). No se pueden anunciar cifras sin medirlas.
 4. **Revisión de código independiente** (Fase 19).
 5. **Datos del publisher:** contacto de soporte en `README.md` (ahora es un marcador).
 6. **Material de la ficha:** imágenes clave, capturas y vídeo, idealmente con un personaje con licencia clara.

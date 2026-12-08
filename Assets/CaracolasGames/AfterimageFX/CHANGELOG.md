@@ -41,3 +41,9 @@ First release.
 - Demo scene with a code-generated placeholder mannequin, on-screen controls and a preset comparison row.
 - Example scripts for keyboard control and external speed input, plus a debug overlay.
 - EditMode, Editor and PlayMode test suites.
+
+### Performance and safety
+- Steady-state `Spawn()` and the control calls allocate no managed memory (verified by tests).
+- Prewarm runs in `Start`, so controllers added from code prewarm with their assigned profile.
+- `AfterimageQuality`: project-wide `MaxCapturesPerFrame` budget, with the new `AfterimageSpawnResult.FrameBudgetExceeded` result, and `SpawnIntervalMultiplier`.
+- Profiler markers `AfterimageFX.Capture` and `AfterimageFX.Tick`.

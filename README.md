@@ -4,7 +4,7 @@
 
 Afterimage FX freezes the current pose of a 3D character and leaves fading ghost silhouettes behind it. You can trigger it by hand, by movement speed, by a dash, or from Animation Events. It is built as a Unity Asset Store tool. The core has no coupling to Rigidbody, CharacterController, NavMeshAgent or Animator, so it works with any movement or animation system.
 
-> **Status: pre-1.0, in development.** Every automated test passes (EditMode 173/173, PlayMode 80/80 on Unity 6000.2.12f1 + URP 17.2.0, Windows 11, batch mode without GPU). Visual checks, player builds, mobile devices and performance measurements are **still pending**. See [Known limitations](#known-limitations) and the [QA matrix](DevNotes/Phase15_QA_Matrix.md).
+> **Status: pre-1.0, in development.** Every automated test passes (EditMode 173/173, PlayMode 87/87 on Unity 6000.2.12f1 + URP 17.2.0, Windows 11, batch mode without GPU). Visual checks, player builds, mobile devices and performance measurements are **still pending**. See [Known limitations](#known-limitations) and the [QA matrix](DevNotes/Phase15_QA_Matrix.md).
 
 ---
 
@@ -266,7 +266,27 @@ public class AttackFx : MonoBehaviour
 | `ActiveGhostCount`, `SpawnCount`, `Stats` | Live ghosts, spawn counter and pool statistics. |
 | `LastSpawnResult`, `LastCaptureStatus`, `LastCapturedPieceCount` | Diagnostics for the last spawn. |
 
-`AfterimageSpawnResult` values: `Spawned`, `NotConfigured`, `NotInPlayMode`, `ControllerDisabled`, `ZeroIntensity`, `ZeroDuration`, `PoolFull`, `CaptureFailed`, `AlreadySpawnedThisFrame`.
+`AfterimageSpawnResult` values: `Spawned`, `NotConfigured`, `NotInPlayMode`, `ControllerDisabled`, `ZeroIntensity`, `ZeroDuration`, `PoolFull`, `CaptureFailed`, `AlreadySpawnedThisFrame`, `FrameBudgetExceeded`.
+
+### `AfterimageQuality` (project-wide limits)
+
+| Member | Description |
+|---|---|
+| `MaxCapturesPerFrame` | Maximum ghost captures per frame across **all** characters. 0 = unlimited (default). Spawns over the budget return `FrameBudgetExceeded`, and a playing controller retries on the next frame. |
+| `SpawnIntervalMultiplier` | Multiplies every spawn interval (controller, speed trigger and dash trigger). Clamped to 1–100. Default 1. |
+| `CapturesThisFrame`, `HasCaptureBudget` | How much of this frame's budget has been used. |
+| `ResetToDefaults()` | Restores the defaults. The values also reset when Play Mode starts. |
+
+```csharp
+// Example: lighter settings on mobile
+if (Application.isMobilePlatform)
+{
+    AfterimageQuality.MaxCapturesPerFrame = 4;
+    AfterimageQuality.SpawnIntervalMultiplier = 1.5f;
+}
+```
+
+
 
 ### Triggers
 
@@ -298,10 +318,14 @@ The mannequin is a **code-generated placeholder**, with no third-party models or
 
 - The main cost is **one `BakeMesh` per skinned part per ghost**. Static parts are cheap because they only copy a Transform.
 - The number of ghosts on screen at once is about `Duration / Spawn Interval`. Set **Max Active Ghosts** close to that value.
-- **Prewarm** moves ghost creation out of gameplay.
+- **Prewarm** moves ghost creation out of gameplay. It runs in `Start`, so a controller added from code prewarms with the profile you assign right after `AddComponent`.
+- Steady-state `Spawn()` and the control calls allocate **0 bytes** of managed memory (verified by tests).
+- Use `AfterimageQuality.MaxCapturesPerFrame` to cap the worst-case frame when many characters trigger at once, and `SpawnIntervalMultiplier` to scale down every trail at once.
+- Profiler markers: `AfterimageFX.Capture` and `AfterimageFX.Tick`.
 - Fading never instances materials.
 - Each visible part is one draw call. Additive blending and the depth prepass add fill-rate cost.
-- **No FPS figures are published yet.** A reproducible benchmark will be measured with the Unity Profiler on real hardware before v1.0.
+- In URP, renderers that use a `MaterialPropertyBlock` are not batched by the SRP Batcher. Check this in the Frame Debugger on your target device.
+- **No FPS figures are published yet.** A reproducible benchmark (dev scene `Assets/_DevTools/Scenes/AfterimageFX_Benchmark.unity`, see [`DevNotes/Phase16_Profiling.md`](DevNotes/Phase16_Profiling.md)) will be run with the Unity Profiler on real hardware before v1.0.
 
 ## Troubleshooting
 
@@ -372,7 +396,6 @@ The tests cover:
 - URP only. HDRP and the Built-in pipeline are not supported.
 - Transparent ghosts are sorted per object and can intersect other transparent geometry.
 - Without a ghost material, or a shader exposing `_GhostColor`, ghosts appear but do not fade.
-- When the controller is added from code, its initial prewarm uses the default profile until `SetProfile` is called. This does not leak, but it creates extra ghosts. It is scheduled for the profiling phase.
 - The automated tests check data such as vertices, colour values, counts and references, not rendered pixels. **Visual quality, player builds (Mono/IL2CPP), mobile devices and performance have not been verified yet.**
 - The demo mannequin is a deliberately simple placeholder, not marketing art.
 

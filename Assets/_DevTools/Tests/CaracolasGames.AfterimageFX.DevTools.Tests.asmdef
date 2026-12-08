@@ -1,0 +1,22 @@
+{
+    "name": "CaracolasGames.AfterimageFX.DevTools.Tests",
+    "rootNamespace": "CaracolasGames.AfterimageFX.DevTools",
+    "references": [
+        "CaracolasGames.AfterimageFX",
+        "CaracolasGames.AfterimageFX.DevTools.Runtime",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

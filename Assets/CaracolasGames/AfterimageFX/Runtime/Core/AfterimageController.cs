@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace CaracolasGames.AfterimageFX
@@ -78,6 +79,9 @@ namespace CaracolasGames.AfterimageFX
         private bool _warnedMissingRenderer;
         private bool _warnedMissingProfile;
         private int _lastSpawnFrame = -1;
+
+        private static readonly ProfilerMarker s_CaptureMarker = new ProfilerMarker("AfterimageFX.Capture");
+        private static readonly ProfilerMarker s_TickMarker = new ProfilerMarker("AfterimageFX.Tick");
         private readonly List<SkinnedMeshRenderer> _captureList = new List<SkinnedMeshRenderer>(8);
         private readonly List<MeshRenderer> _staticCaptureList = new List<MeshRenderer>(4);
 
@@ -375,6 +379,17 @@ namespace CaracolasGames.AfterimageFX
             EnsurePool();
         }
 
+        private void Start()
+        {
+            // Prewarm here, not in Awake: a controller added from code receives its profile (and its
+            // limit) between AddComponent and Start. Prewarming in Awake built the default profile's
+            // ghosts and trimmed them right after.
+            if (prewarm && _pool != null)
+            {
+                _pool.Prewarm(Profile.MaxActiveGhosts);
+            }
+        }
+
         private void OnEnable()
         {
             if (playOnEnable)
@@ -400,7 +415,10 @@ namespace CaracolasGames.AfterimageFX
         private void LateUpdate()
         {
             ApplyProfileLimits();
-            _pool.Tick();
+            using (s_TickMarker.Auto())
+            {
+                _pool.Tick();
+            }
 
             if (!IsPlaying)
             {
@@ -412,8 +430,11 @@ namespace CaracolasGames.AfterimageFX
             if (now >= _nextSpawnTime)
             {
                 // One ghost per frame at most: several ghosts in one frame would share the same pose.
-                _nextSpawnTime = now + p.SpawnInterval;
-                Spawn();
+                _nextSpawnTime = now + AfterimageQuality.ScaleInterval(p.SpawnInterval);
+                if (!Spawn() && LastSpawnResult == AfterimageSpawnResult.FrameBudgetExceeded)
+                {
+                    _nextSpawnTime = now; // over the global budget: try again next frame
+                }
             }
         }
 
@@ -464,6 +485,11 @@ namespace CaracolasGames.AfterimageFX
                 return AfterimageSpawnResult.ZeroDuration;
             }
 
+            if (!AfterimageQuality.HasCaptureBudget)
+            {
+                return AfterimageSpawnResult.FrameBudgetExceeded;
+            }
+
             EnsurePool();
             ApplyProfileLimits();
             if (!_pool.TryAcquire(out AfterimageInstance ghost))
@@ -472,7 +498,12 @@ namespace CaracolasGames.AfterimageFX
             }
 
             var options = new CaptureOptions(bakeScaleIntoVertices, recalculateBounds: false, allowDisabledRenderer: false);
-            LastCaptureStatus = Capture(ghost, p, options);
+            using (s_CaptureMarker.Auto())
+            {
+                LastCaptureStatus = Capture(ghost, p, options);
+            }
+
+            AfterimageQuality.RegisterCapture();
             if (LastCaptureStatus != CaptureStatus.Success)
             {
                 _pool.Activate(ghost); // not playing → straight back to the pool
@@ -566,11 +597,7 @@ namespace CaracolasGames.AfterimageFX
             }
 
             AfterimageProfile p = Profile;
-            _pool = new AfterimagePool(p.MaxActiveGhosts, p.SaturationPolicy, $"Afterimages ({name})");
-            if (prewarm && Application.isPlaying)
-            {
-                _pool.Prewarm(p.MaxActiveGhosts);
-            }
+            _pool = new AfterimagePool(p.MaxActiveGhosts, p.SaturationPolicy, $"Afterimages ({name})"); // prewarmed in Start
         }
 
         private void ApplyProfileLimits()
