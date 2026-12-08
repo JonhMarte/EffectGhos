@@ -89,7 +89,11 @@ namespace CaracolasGames.AfterimageFX.Tests
 
         public void Destroy()
         {
-            Object.DestroyImmediate(Root);
+            if (Root != null)
+            {
+                Object.DestroyImmediate(Root);
+            }
+
             foreach (Object o in _owned)
             {
                 if (o != null)

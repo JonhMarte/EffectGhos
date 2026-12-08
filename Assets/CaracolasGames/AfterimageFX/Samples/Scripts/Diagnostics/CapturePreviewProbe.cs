@@ -4,13 +4,13 @@ using UnityEngine;
 namespace CaracolasGames.AfterimageFX.Samples
 {
     /// <summary>
-    /// Development probe for Phase 2: captures a SkinnedMeshRenderer pose and shows it as a
-    /// static mesh so the capture can be checked by eye. It is NOT the ghost system (no fade,
-    /// pooling or material override) and will be replaced by the real rendering in Phase 3.
+    /// Development probe: periodically captures a SkinnedMeshRenderer into
+    /// <see cref="AfterimageInstance"/> ghosts so capture and representation can be checked by eye.
+    /// It has no fade, profile or pooling; those arrive in later phases with the real controller.
     /// </summary>
     /// <remarks>
-    /// Ownership: the probe creates one mesh and one GameObject per preview, owns both and
-    /// destroys them in <see cref="Clear"/>, which also runs when the probe is disabled or destroyed.
+    /// Ownership: the probe owns the instances it creates and destroys their GameObjects
+    /// (which releases their meshes) when they exceed <see cref="maxPreviews"/> or the probe is disabled.
     /// </remarks>
     [AddComponentMenu("Caracolas Games/Afterimage FX/Diagnostics/Capture Preview Probe")]
     public sealed class CapturePreviewProbe : MonoBehaviour
@@ -18,28 +18,25 @@ namespace CaracolasGames.AfterimageFX.Samples
         [SerializeField, Tooltip("Renderer whose pose is captured.")]
         private SkinnedMeshRenderer target;
 
-        [SerializeField, Tooltip("Bake the Transform scale into the vertices instead of applying it to the preview Transform.")]
+        [SerializeField, Tooltip("Material for every submesh of the ghost. Empty = keep the character's materials.")]
+        private Material overrideMaterial;
+
+        [SerializeField, Tooltip("Bake the Transform scale into the vertices instead of applying it to the ghost Transform.")]
         private bool bakeScaleIntoVertices = false;
 
         [SerializeField, Tooltip("Seconds between automatic captures in Play Mode. 0 = only manual captures.")]
         [Min(0f)]
-        private float autoCaptureInterval = 0.5f;
+        private float autoCaptureInterval = 0.25f;
 
-        [SerializeField, Tooltip("Oldest previews are removed beyond this count.")]
+        [SerializeField, Tooltip("Oldest ghosts are destroyed beyond this count.")]
         [Range(1, 20)]
-        private int maxPreviews = 5;
+        private int maxPreviews = 6;
 
-        [SerializeField, Tooltip("Log every capture result to the Console.")]
-        private bool logResults = true;
+        [SerializeField, Tooltip("Log every failed capture to the Console.")]
+        private bool logFailures = true;
 
-        private readonly List<Preview> _previews = new List<Preview>();
+        private readonly List<AfterimageInstance> _previews = new List<AfterimageInstance>();
         private float _nextCaptureTime;
-
-        private struct Preview
-        {
-            public GameObject Go;
-            public Mesh Mesh;
-        }
 
         private void Update()
         {
@@ -57,59 +54,46 @@ namespace CaracolasGames.AfterimageFX.Samples
             Clear();
         }
 
-        /// <summary>Capture the target's current pose into a new preview.</summary>
+        /// <summary>Capture the target's current pose into a new ghost.</summary>
         [ContextMenu("Capture Now")]
         public void CaptureNow()
         {
-            Mesh mesh = AfterimageObjectUtility.CreateOwnedMesh("Capture Preview");
+            AfterimageInstance ghost = AfterimageInstance.Create($"Capture Preview {Time.frameCount}");
             var options = new CaptureOptions(bakeScaleIntoVertices, recalculateBounds: false, allowDisabledRenderer: false);
-            CaptureStatus status = SkinnedPoseCapture.TryCapture(target, mesh, options, out CapturedPose pose);
-
-            if (logResults)
-            {
-                Debug.Log($"[Afterimage FX probe] Capture of '{(target != null ? target.name : "null")}': {status}", this);
-            }
+            CaptureStatus status = ghost.CaptureFrom(target, overrideMaterial, options);
 
             if (status != CaptureStatus.Success)
             {
-                AfterimageObjectUtility.SafeDestroy(mesh);
+                if (logFailures)
+                {
+                    Debug.LogWarning($"[Afterimage FX probe] Capture failed: {status}", this);
+                }
+
+                AfterimageObjectUtility.SafeDestroy(ghost.gameObject);
                 return;
             }
 
-            var go = new GameObject($"Capture Preview {Time.frameCount}") { hideFlags = HideFlags.DontSave };
-            go.transform.SetPositionAndRotation(pose.Position, pose.Rotation);
-            go.transform.localScale = pose.Scale;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-
-            var meshRenderer = go.AddComponent<MeshRenderer>();
-            meshRenderer.sharedMaterials = target.sharedMaterials; // shared, never instanced
-            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            meshRenderer.receiveShadows = false;
-
-            _previews.Add(new Preview { Go = go, Mesh = mesh });
+            _previews.Add(ghost);
             while (_previews.Count > maxPreviews)
             {
-                Release(_previews[0]);
+                AfterimageObjectUtility.SafeDestroy(_previews[0] != null ? _previews[0].gameObject : null);
                 _previews.RemoveAt(0);
             }
         }
 
-        /// <summary>Destroy every preview this probe created.</summary>
+        /// <summary>Destroy every ghost this probe created.</summary>
         [ContextMenu("Clear Previews")]
         public void Clear()
         {
-            foreach (Preview p in _previews)
+            foreach (AfterimageInstance ghost in _previews)
             {
-                Release(p);
+                if (ghost != null)
+                {
+                    AfterimageObjectUtility.SafeDestroy(ghost.gameObject);
+                }
             }
 
             _previews.Clear();
-        }
-
-        private static void Release(Preview p)
-        {
-            AfterimageObjectUtility.SafeDestroy(p.Go);
-            AfterimageObjectUtility.SafeDestroy(p.Mesh);
         }
     }
 }

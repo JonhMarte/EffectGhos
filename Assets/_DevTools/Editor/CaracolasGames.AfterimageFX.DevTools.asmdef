@@ -1,0 +1,19 @@
+{
+    "name": "CaracolasGames.AfterimageFX.DevTools",
+    "rootNamespace": "CaracolasGames.AfterimageFX.DevTools",
+    "references": [
+        "CaracolasGames.AfterimageFX",
+        "CaracolasGames.AfterimageFX.Samples"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
