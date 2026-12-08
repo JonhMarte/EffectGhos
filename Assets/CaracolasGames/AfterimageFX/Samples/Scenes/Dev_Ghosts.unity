@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &120347454
+--- !u!1 &303972874
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,25 +127,65 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 120347459}
-  - component: {fileID: 120347458}
-  - component: {fileID: 120347457}
-  - component: {fileID: 120347456}
-  - component: {fileID: 120347455}
+  - component: {fileID: 303972881}
+  - component: {fileID: 303972880}
+  - component: {fileID: 303972879}
+  - component: {fileID: 303972878}
+  - component: {fileID: 303972877}
+  - component: {fileID: 303972876}
+  - component: {fileID: 303972875}
   m_Layer: 0
-  m_Name: Rig - AfterimageProfile_CyberHologram
+  m_Name: Rig - Speed (External SetSpeed)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &120347455
+--- !u!114 &303972875
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120347454}
+  m_GameObject: {fileID: 303972874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c72ac8bb975589d4f95105d27fa3dd69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageExternalSpeedExample
+  trigger: {fileID: 0}
+  movement: {fileID: 0}
+--- !u!114 &303972876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303972874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a172078db7332c45a2594dd5b8e406f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.SpeedAfterimageTrigger
+  controller: {fileID: 0}
+  source: 1
+  measuredTransform: {fileID: 0}
+  ignoreVertical: 1
+  externalTimeout: 0.25
+  startSpeed: 6
+  stopSpeed: 4.5
+  minActiveTime: 0.15
+  smoothingTime: 0.08
+  maxPlausibleSpeed: 100
+  useProfileInterval: 1
+  customInterval: 0.08
+--- !u!114 &303972877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303972874}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
@@ -153,32 +193,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
   controller: {fileID: 0}
   height: 2.6
---- !u!114 &120347456
+--- !u!114 &303972878
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120347454}
+  m_GameObject: {fileID: 303972874}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 120347458}
-  profile: {fileID: 11400000, guid: d890a64ce78363b41aa18026ce6dd3cc, type: 2}
+  targetRenderer: {fileID: 303972880}
+  profile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
   intensity: 1
-  playOnEnable: 1
+  playOnEnable: 0
   stopMode: 0
   prewarm: 1
   bakeScaleIntoVertices: 0
---- !u!114 &120347457
+--- !u!114 &303972879
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120347454}
+  m_GameObject: {fileID: 303972874}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
@@ -195,15 +235,15 @@ MonoBehaviour:
   bendSpeed: 3
   pathRadius: 1.6
   pathSpeed: 4
-  speedVariation: 0
+  speedVariation: 4
   variationPeriod: 4
---- !u!137 &120347458
+--- !u!137 &303972880
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120347454}
+  m_GameObject: {fileID: 303972874}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -256,22 +296,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 1
---- !u!4 &120347459
+--- !u!4 &303972881
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 120347454}
+  m_GameObject: {fileID: 303972874}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.5, y: 0, z: 2}
+  m_LocalPosition: {x: 7, y: 0, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &138993924
+--- !u!1 &501811200
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,9 +319,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 138993927}
-  - component: {fileID: 138993926}
-  - component: {fileID: 138993925}
+  - component: {fileID: 501811203}
+  - component: {fileID: 501811202}
+  - component: {fileID: 501811201}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -289,21 +329,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &138993925
+--- !u!81 &501811201
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138993924}
+  m_GameObject: {fileID: 501811200}
   m_Enabled: 1
---- !u!20 &138993926
+--- !u!20 &501811202
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138993924}
+  m_GameObject: {fileID: 501811200}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -348,13 +388,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &138993927
+--- !u!4 &501811203
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138993924}
+  m_GameObject: {fileID: 501811200}
   serializedVersion: 2
   m_LocalRotation: {x: 0.3007058, y: 0, z: 0, w: 0.95371693}
   m_LocalPosition: {x: 0, y: 10, z: -15}
@@ -363,7 +403,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &942375689
+--- !u!1 &617942258
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -371,25 +411,25 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 942375694}
-  - component: {fileID: 942375693}
-  - component: {fileID: 942375692}
-  - component: {fileID: 942375691}
-  - component: {fileID: 942375690}
+  - component: {fileID: 617942263}
+  - component: {fileID: 617942262}
+  - component: {fileID: 617942261}
+  - component: {fileID: 617942260}
+  - component: {fileID: 617942259}
   m_Layer: 0
-  m_Name: Rig - AfterimageProfile_ClassicFighter
+  m_Name: Rig - AfterimageProfile_ShadowNinja
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &942375690
+--- !u!114 &617942259
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942375689}
+  m_GameObject: {fileID: 617942258}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
@@ -397,32 +437,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
   controller: {fileID: 0}
   height: 2.6
---- !u!114 &942375691
+--- !u!114 &617942260
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942375689}
+  m_GameObject: {fileID: 617942258}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 942375693}
-  profile: {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
+  targetRenderer: {fileID: 617942262}
+  profile: {fileID: 11400000, guid: 94270c5613751ae449acd8af240eee80, type: 2}
   intensity: 1
   playOnEnable: 1
   stopMode: 0
   prewarm: 1
   bakeScaleIntoVertices: 0
---- !u!114 &942375692
+--- !u!114 &617942261
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942375689}
+  m_GameObject: {fileID: 617942258}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
@@ -441,13 +481,13 @@ MonoBehaviour:
   pathSpeed: 4
   speedVariation: 0
   variationPeriod: 4
---- !u!137 &942375693
+--- !u!137 &617942262
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942375689}
+  m_GameObject: {fileID: 617942258}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -500,13 +540,165 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 1
---- !u!4 &942375694
+--- !u!4 &617942263
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942375689}
+  m_GameObject: {fileID: 617942258}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.5, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &666773176
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 666773181}
+  - component: {fileID: 666773180}
+  - component: {fileID: 666773179}
+  - component: {fileID: 666773178}
+  - component: {fileID: 666773177}
+  m_Layer: 0
+  m_Name: Rig - AfterimageProfile_ClassicFighter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &666773177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666773176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
+  controller: {fileID: 0}
+  height: 2.6
+--- !u!114 &666773178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666773176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
+  targetRenderer: {fileID: 666773180}
+  profile: {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
+  intensity: 1
+  playOnEnable: 1
+  stopMode: 0
+  prewarm: 1
+  bakeScaleIntoVertices: 0
+--- !u!114 &666773179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666773176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.ProceduralSkinnedTestRig
+  boneCount: 5
+  height: 2
+  radius: 0.25
+  sides: 12
+  ringsPerBone: 4
+  lowerMaterial: {fileID: 2100000, guid: 480ca9bb87f12394aae7a337be9c9f5a, type: 2}
+  upperMaterial: {fileID: 2100000, guid: bf3c1c6284508b642903df0697ca3686, type: 2}
+  bendAngle: 35
+  bendSpeed: 3
+  pathRadius: 1.6
+  pathSpeed: 4
+  speedVariation: 0
+  variationPeriod: 4
+--- !u!137 &666773180
+SkinnedMeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666773176}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  serializedVersion: 2
+  m_Quality: 0
+  m_UpdateWhenOffscreen: 0
+  m_SkinnedMotionVectors: 1
+  m_Mesh: {fileID: 0}
+  m_Bones: []
+  m_BlendShapeWeights: []
+  m_RootBone: {fileID: 0}
+  m_AABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_DirtyAABB: 1
+--- !u!4 &666773181
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666773176}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.5, y: 0, z: 2}
@@ -515,7 +707,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1008656030
+--- !u!1 &690521894
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -523,137 +715,81 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1008656034}
-  - component: {fileID: 1008656033}
-  - component: {fileID: 1008656032}
-  - component: {fileID: 1008656031}
+  - component: {fileID: 690521902}
+  - component: {fileID: 690521901}
+  - component: {fileID: 690521900}
+  - component: {fileID: 690521899}
+  - component: {fileID: 690521898}
+  - component: {fileID: 690521897}
+  - component: {fileID: 690521896}
+  - component: {fileID: 690521895}
   m_Layer: 0
-  m_Name: Ground
+  m_Name: Rig - Animation Events (Animator)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &1008656031
-MeshRenderer:
+--- !u!95 &690521895
+Animator:
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1008656030}
+  m_GameObject: {fileID: 690521894}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &1008656032
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1008656030}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!33 &1008656033
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1008656030}
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1008656034
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1008656030}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.4, y: 1, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1437213561
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1437213566}
-  - component: {fileID: 1437213565}
-  - component: {fileID: 1437213564}
-  - component: {fileID: 1437213563}
-  - component: {fileID: 1437213562}
-  m_Layer: 0
-  m_Name: Rig - AfterimageProfile_SpeedDash
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1437213562
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 25388d4b55d679140a750fd98dc66932, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &690521896
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1437213561}
+  m_GameObject: {fileID: 690521894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b19ce6fb940ab444b2959fdbabdcfbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageAnimationEventBridge
+  controller: {fileID: 0}
+  dashTrigger: {fileID: 0}
+--- !u!114 &690521897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 690521894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90fc0e5b2f3225c45b76e714070f373f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageDashTrigger
+  controller: {fileID: 0}
+  dashProfile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
+  useProfileInterval: 1
+  customInterval: 0.03
+  maxDashDuration: 1
+--- !u!114 &690521898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 690521894}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
@@ -661,32 +797,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
   controller: {fileID: 0}
   height: 2.6
---- !u!114 &1437213563
+--- !u!114 &690521899
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1437213561}
+  m_GameObject: {fileID: 690521894}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 1437213565}
-  profile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
+  targetRenderer: {fileID: 690521901}
+  profile: {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
   intensity: 1
-  playOnEnable: 1
+  playOnEnable: 0
   stopMode: 0
   prewarm: 1
   bakeScaleIntoVertices: 0
---- !u!114 &1437213564
+--- !u!114 &690521900
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1437213561}
+  m_GameObject: {fileID: 690521894}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
@@ -705,13 +841,13 @@ MonoBehaviour:
   pathSpeed: 4
   speedVariation: 0
   variationPeriod: 4
---- !u!137 &1437213565
+--- !u!137 &690521901
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1437213561}
+  m_GameObject: {fileID: 690521894}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -764,22 +900,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 1
---- !u!4 &1437213566
+--- !u!4 &690521902
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1437213561}
+  m_GameObject: {fileID: 690521894}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.5, y: 0, z: 2}
+  m_LocalPosition: {x: 0, y: 0, z: -8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1471515377
+--- !u!1 &700951492
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -787,50 +923,65 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1471515383}
-  - component: {fileID: 1471515382}
-  - component: {fileID: 1471515381}
-  - component: {fileID: 1471515380}
-  - component: {fileID: 1471515379}
-  - component: {fileID: 1471515378}
+  - component: {fileID: 700951499}
+  - component: {fileID: 700951498}
+  - component: {fileID: 700951497}
+  - component: {fileID: 700951496}
+  - component: {fileID: 700951495}
+  - component: {fileID: 700951494}
+  - component: {fileID: 700951493}
   m_Layer: 0
-  m_Name: Rig - Speed (Measure Transform)
+  m_Name: Rig - Keyboard (Space / Shift / Up / Down / P / C / D)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1471515378
+--- !u!114 &700951493
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a172078db7332c45a2594dd5b8e406f, type: 3}
+  m_Script: {fileID: 11500000, guid: 90fc0e5b2f3225c45b76e714070f373f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.SpeedAfterimageTrigger
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageDashTrigger
   controller: {fileID: 0}
-  source: 0
-  measuredTransform: {fileID: 0}
-  ignoreVertical: 1
-  externalTimeout: 0.25
-  startSpeed: 6
-  stopSpeed: 4.5
-  minActiveTime: 0.15
-  smoothingTime: 0.08
-  maxPlausibleSpeed: 100
+  dashProfile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
   useProfileInterval: 1
-  customInterval: 0.08
---- !u!114 &1471515379
+  customInterval: 0.03
+  maxDashDuration: 1
+--- !u!114 &700951494
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bef978d8ee71b48b166b3491e335bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageKeyboardExample
+  controller: {fileID: 0}
+  profiles:
+  - {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
+  - {fileID: 11400000, guid: d890a64ce78363b41aa18026ce6dd3cc, type: 2}
+  - {fileID: 11400000, guid: 94270c5613751ae449acd8af240eee80, type: 2}
+  - {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
+  intensityStep: 0.1
+  dashTrigger: {fileID: 0}
+  dashDuration: 0.35
+--- !u!114 &700951495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700951492}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
@@ -838,32 +989,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
   controller: {fileID: 0}
   height: 2.6
---- !u!114 &1471515380
+--- !u!114 &700951496
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 1471515382}
-  profile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
+  targetRenderer: {fileID: 700951498}
+  profile: {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
   intensity: 1
   playOnEnable: 0
   stopMode: 0
   prewarm: 1
   bakeScaleIntoVertices: 0
---- !u!114 &1471515381
+--- !u!114 &700951497
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
@@ -880,15 +1031,15 @@ MonoBehaviour:
   bendSpeed: 3
   pathRadius: 1.6
   pathSpeed: 4
-  speedVariation: 4
+  speedVariation: 0
   variationPeriod: 4
---- !u!137 &1471515382
+--- !u!137 &700951498
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -941,22 +1092,22 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 1
---- !u!4 &1471515383
+--- !u!4 &700951499
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1471515377}
+  m_GameObject: {fileID: 700951492}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7, y: 0, z: -3}
+  m_LocalPosition: {x: 0, y: 0, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1842917930
+--- !u!1 &867377793
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -964,8 +1115,160 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1842917932}
-  - component: {fileID: 1842917931}
+  - component: {fileID: 867377798}
+  - component: {fileID: 867377797}
+  - component: {fileID: 867377796}
+  - component: {fileID: 867377795}
+  - component: {fileID: 867377794}
+  m_Layer: 0
+  m_Name: Rig - AfterimageProfile_CyberHologram
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &867377794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867377793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
+  controller: {fileID: 0}
+  height: 2.6
+--- !u!114 &867377795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867377793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
+  targetRenderer: {fileID: 867377797}
+  profile: {fileID: 11400000, guid: d890a64ce78363b41aa18026ce6dd3cc, type: 2}
+  intensity: 1
+  playOnEnable: 1
+  stopMode: 0
+  prewarm: 1
+  bakeScaleIntoVertices: 0
+--- !u!114 &867377796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867377793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.ProceduralSkinnedTestRig
+  boneCount: 5
+  height: 2
+  radius: 0.25
+  sides: 12
+  ringsPerBone: 4
+  lowerMaterial: {fileID: 2100000, guid: 480ca9bb87f12394aae7a337be9c9f5a, type: 2}
+  upperMaterial: {fileID: 2100000, guid: bf3c1c6284508b642903df0697ca3686, type: 2}
+  bendAngle: 35
+  bendSpeed: 3
+  pathRadius: 1.6
+  pathSpeed: 4
+  speedVariation: 0
+  variationPeriod: 4
+--- !u!137 &867377797
+SkinnedMeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867377793}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  serializedVersion: 2
+  m_Quality: 0
+  m_UpdateWhenOffscreen: 0
+  m_SkinnedMotionVectors: 1
+  m_Mesh: {fileID: 0}
+  m_Bones: []
+  m_BlendShapeWeights: []
+  m_RootBone: {fileID: 0}
+  m_AABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_DirtyAABB: 1
+--- !u!4 &867377798
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867377793}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.5, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &929338183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 929338185}
+  - component: {fileID: 929338184}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -973,13 +1276,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1842917931
+--- !u!108 &929338184
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1842917930}
+  m_GameObject: {fileID: 929338183}
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
@@ -1038,13 +1341,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1842917932
+--- !u!4 &929338185
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1842917930}
+  m_GameObject: {fileID: 929338183}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -1053,7 +1356,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
---- !u!1 &1936415660
+--- !u!1 &1004186194
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1061,48 +1364,297 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1936415667}
-  - component: {fileID: 1936415666}
-  - component: {fileID: 1936415665}
-  - component: {fileID: 1936415664}
-  - component: {fileID: 1936415663}
-  - component: {fileID: 1936415662}
-  - component: {fileID: 1936415661}
+  - component: {fileID: 1004186198}
+  - component: {fileID: 1004186197}
+  - component: {fileID: 1004186196}
+  - component: {fileID: 1004186195}
   m_Layer: 0
-  m_Name: Rig - Speed (External SetSpeed)
+  m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1936415661
+--- !u!23 &1004186195
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004186194}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1004186196
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004186194}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!33 &1004186197
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004186194}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1004186198
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004186194}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2.4, y: 1, z: 1.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1144723565
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1144723570}
+  - component: {fileID: 1144723569}
+  - component: {fileID: 1144723568}
+  - component: {fileID: 1144723567}
+  - component: {fileID: 1144723566}
+  m_Layer: 0
+  m_Name: Rig - AfterimageProfile_SpeedDash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1144723566
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1144723565}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c72ac8bb975589d4f95105d27fa3dd69, type: 3}
+  m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageExternalSpeedExample
-  trigger: {fileID: 0}
-  movement: {fileID: 0}
---- !u!114 &1936415662
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
+  controller: {fileID: 0}
+  height: 2.6
+--- !u!114 &1144723567
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1144723565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
+  targetRenderer: {fileID: 1144723569}
+  profile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
+  intensity: 1
+  playOnEnable: 1
+  stopMode: 0
+  prewarm: 1
+  bakeScaleIntoVertices: 0
+--- !u!114 &1144723568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144723565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.ProceduralSkinnedTestRig
+  boneCount: 5
+  height: 2
+  radius: 0.25
+  sides: 12
+  ringsPerBone: 4
+  lowerMaterial: {fileID: 2100000, guid: 480ca9bb87f12394aae7a337be9c9f5a, type: 2}
+  upperMaterial: {fileID: 2100000, guid: bf3c1c6284508b642903df0697ca3686, type: 2}
+  bendAngle: 35
+  bendSpeed: 3
+  pathRadius: 1.6
+  pathSpeed: 4
+  speedVariation: 0
+  variationPeriod: 4
+--- !u!137 &1144723569
+SkinnedMeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144723565}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 3
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  serializedVersion: 2
+  m_Quality: 0
+  m_UpdateWhenOffscreen: 0
+  m_SkinnedMotionVectors: 1
+  m_Mesh: {fileID: 0}
+  m_Bones: []
+  m_BlendShapeWeights: []
+  m_RootBone: {fileID: 0}
+  m_AABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_DirtyAABB: 1
+--- !u!4 &1144723570
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144723565}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.5, y: 0, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1974229922
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1974229928}
+  - component: {fileID: 1974229927}
+  - component: {fileID: 1974229926}
+  - component: {fileID: 1974229925}
+  - component: {fileID: 1974229924}
+  - component: {fileID: 1974229923}
+  m_Layer: 0
+  m_Name: Rig - Speed (Measure Transform)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1974229923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974229922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a172078db7332c45a2594dd5b8e406f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.SpeedAfterimageTrigger
   controller: {fileID: 0}
-  source: 1
+  source: 0
   measuredTransform: {fileID: 0}
   ignoreVertical: 1
   externalTimeout: 0.25
@@ -1113,13 +1665,13 @@ MonoBehaviour:
   maxPlausibleSpeed: 100
   useProfileInterval: 1
   customInterval: 0.08
---- !u!114 &1936415663
+--- !u!114 &1974229924
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1974229922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
@@ -1127,32 +1679,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
   controller: {fileID: 0}
   height: 2.6
---- !u!114 &1936415664
+--- !u!114 &1974229925
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1974229922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 1936415666}
+  targetRenderer: {fileID: 1974229927}
   profile: {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
   intensity: 1
   playOnEnable: 0
   stopMode: 0
   prewarm: 1
   bakeScaleIntoVertices: 0
---- !u!114 &1936415665
+--- !u!114 &1974229926
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1974229922}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
@@ -1171,13 +1723,13 @@ MonoBehaviour:
   pathSpeed: 4
   speedVariation: 4
   variationPeriod: 4
---- !u!137 &1936415666
+--- !u!137 &1974229927
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1974229922}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -1230,340 +1782,16 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0, z: 0}
     m_Extent: {x: 0, y: 0, z: 0}
   m_DirtyAABB: 1
---- !u!4 &1936415667
+--- !u!4 &1974229928
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1936415660}
+  m_GameObject: {fileID: 1974229922}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7, y: 0, z: -3}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1958309938
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1958309944}
-  - component: {fileID: 1958309943}
-  - component: {fileID: 1958309942}
-  - component: {fileID: 1958309941}
-  - component: {fileID: 1958309940}
-  - component: {fileID: 1958309939}
-  m_Layer: 0
-  m_Name: Rig - Keyboard (Space / Shift / Up / Down / P / C)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1958309939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38bef978d8ee71b48b166b3491e335bf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageKeyboardExample
-  controller: {fileID: 0}
-  profiles:
-  - {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
-  - {fileID: 11400000, guid: d890a64ce78363b41aa18026ce6dd3cc, type: 2}
-  - {fileID: 11400000, guid: 94270c5613751ae449acd8af240eee80, type: 2}
-  - {fileID: 11400000, guid: d3d050212c3bb344b9118f6aad567fcb, type: 2}
-  intensityStep: 0.1
---- !u!114 &1958309940
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
-  controller: {fileID: 0}
-  height: 2.6
---- !u!114 &1958309941
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 1958309943}
-  profile: {fileID: 11400000, guid: 22a40a0fe52a9494c9e64bf3ddf0058c, type: 2}
-  intensity: 1
-  playOnEnable: 0
-  stopMode: 0
-  prewarm: 1
-  bakeScaleIntoVertices: 0
---- !u!114 &1958309942
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.ProceduralSkinnedTestRig
-  boneCount: 5
-  height: 2
-  radius: 0.25
-  sides: 12
-  ringsPerBone: 4
-  lowerMaterial: {fileID: 2100000, guid: 480ca9bb87f12394aae7a337be9c9f5a, type: 2}
-  upperMaterial: {fileID: 2100000, guid: bf3c1c6284508b642903df0697ca3686, type: 2}
-  bendAngle: 35
-  bendSpeed: 3
-  pathRadius: 1.6
-  pathSpeed: 4
-  speedVariation: 0
-  variationPeriod: 4
---- !u!137 &1958309943
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 0}
-  m_Bones: []
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
---- !u!4 &1958309944
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1958309938}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -3}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2092282971
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2092282976}
-  - component: {fileID: 2092282975}
-  - component: {fileID: 2092282974}
-  - component: {fileID: 2092282973}
-  - component: {fileID: 2092282972}
-  m_Layer: 0
-  m_Name: Rig - AfterimageProfile_ShadowNinja
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2092282972
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092282971}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9d0a696f94f43142b38fe0b5be736be, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.AfterimageDebugOverlay
-  controller: {fileID: 0}
-  height: 2.6
---- !u!114 &2092282973
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092282971}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62603ff18f9338a498cd4f2b88f6c9a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX::CaracolasGames.AfterimageFX.AfterimageController
-  targetRenderer: {fileID: 2092282975}
-  profile: {fileID: 11400000, guid: 94270c5613751ae449acd8af240eee80, type: 2}
-  intensity: 1
-  playOnEnable: 1
-  stopMode: 0
-  prewarm: 1
-  bakeScaleIntoVertices: 0
---- !u!114 &2092282974
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092282971}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e368ccc38659fcb4f82e4e063a7e41ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CaracolasGames.AfterimageFX.Samples::CaracolasGames.AfterimageFX.Samples.ProceduralSkinnedTestRig
-  boneCount: 5
-  height: 2
-  radius: 0.25
-  sides: 12
-  ringsPerBone: 4
-  lowerMaterial: {fileID: 2100000, guid: 480ca9bb87f12394aae7a337be9c9f5a, type: 2}
-  upperMaterial: {fileID: 2100000, guid: bf3c1c6284508b642903df0697ca3686, type: 2}
-  bendAngle: 35
-  bendSpeed: 3
-  pathRadius: 1.6
-  pathSpeed: 4
-  speedVariation: 0
-  variationPeriod: 4
---- !u!137 &2092282975
-SkinnedMeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092282971}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 0
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 0}
-  m_Bones: []
-  m_BlendShapeWeights: []
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
---- !u!4 &2092282976
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2092282971}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.5, y: 0, z: 2}
+  m_LocalPosition: {x: -7, y: 0, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1573,13 +1801,14 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 138993927}
-  - {fileID: 1842917932}
-  - {fileID: 1008656034}
-  - {fileID: 942375694}
-  - {fileID: 120347459}
-  - {fileID: 2092282976}
-  - {fileID: 1437213566}
-  - {fileID: 1958309944}
-  - {fileID: 1471515383}
-  - {fileID: 1936415667}
+  - {fileID: 501811203}
+  - {fileID: 929338185}
+  - {fileID: 1004186198}
+  - {fileID: 666773181}
+  - {fileID: 867377798}
+  - {fileID: 617942263}
+  - {fileID: 1144723570}
+  - {fileID: 700951499}
+  - {fileID: 1974229928}
+  - {fileID: 303972881}
+  - {fileID: 690521902}

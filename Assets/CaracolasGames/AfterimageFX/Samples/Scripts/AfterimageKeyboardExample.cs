@@ -11,7 +11,7 @@ namespace CaracolasGames.AfterimageFX.Samples
     /// </summary>
     /// <remarks>
     /// Controls: Space = one ghost, hold Left Shift = continuous trail, Up/Down = intensity,
-    /// P = next profile, C = clear ghosts. Works with the Input System package or the legacy Input
+    /// P = next profile, C = clear ghosts, D = timed dash (needs an AfterimageDashTrigger). Works with the Input System package or the legacy Input
     /// Manager, whichever the project has enabled.
     /// </remarks>
     [AddComponentMenu("Caracolas Games/Afterimage FX/Samples/Keyboard Example")]
@@ -26,6 +26,12 @@ namespace CaracolasGames.AfterimageFX.Samples
         [SerializeField, Range(0.05f, 0.5f), Tooltip("Intensity change per key press.")]
         private float intensityStep = 0.1f;
 
+        [SerializeField, Tooltip("Dash trigger used by D. Empty = the one on this GameObject (optional).")]
+        private AfterimageDashTrigger dashTrigger;
+
+        [SerializeField, Min(0.05f), Tooltip("Seconds of each dash started with D.")]
+        private float dashDuration = 0.35f;
+
         private int _profileIndex;
 
         private void Awake()
@@ -33,6 +39,11 @@ namespace CaracolasGames.AfterimageFX.Samples
             if (controller == null)
             {
                 controller = GetComponent<AfterimageController>();
+            }
+
+            if (dashTrigger == null)
+            {
+                dashTrigger = GetComponent<AfterimageDashTrigger>();
             }
         }
 
@@ -74,6 +85,11 @@ namespace CaracolasGames.AfterimageFX.Samples
                 controller.SetProfile(profiles[_profileIndex]);
             }
 
+            if (DashPressed() && dashTrigger != null)
+            {
+                dashTrigger.Dash(dashDuration);
+            }
+
             if (ClearPressed())
             {
                 controller.ClearGhosts();
@@ -87,6 +103,7 @@ namespace CaracolasGames.AfterimageFX.Samples
         private static bool DownPressed() => Keyboard.current != null && Keyboard.current.downArrowKey.wasPressedThisFrame;
         private static bool ProfilePressed() => Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame;
         private static bool ClearPressed() => Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame;
+        private static bool DashPressed() => Keyboard.current != null && Keyboard.current.dKey.wasPressedThisFrame;
 #elif ENABLE_LEGACY_INPUT_MANAGER
         private static bool SpacePressed() => Input.GetKeyDown(KeyCode.Space);
         private static bool ShiftHeld() => Input.GetKey(KeyCode.LeftShift);
@@ -94,6 +111,7 @@ namespace CaracolasGames.AfterimageFX.Samples
         private static bool DownPressed() => Input.GetKeyDown(KeyCode.DownArrow);
         private static bool ProfilePressed() => Input.GetKeyDown(KeyCode.P);
         private static bool ClearPressed() => Input.GetKeyDown(KeyCode.C);
+        private static bool DashPressed() => Input.GetKeyDown(KeyCode.D);
 #else
         private static bool SpacePressed() => false;
         private static bool ShiftHeld() => false;
@@ -101,6 +119,7 @@ namespace CaracolasGames.AfterimageFX.Samples
         private static bool DownPressed() => false;
         private static bool ProfilePressed() => false;
         private static bool ClearPressed() => false;
+        private static bool DashPressed() => false;
 #endif
     }
 }

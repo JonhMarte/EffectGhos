@@ -110,6 +110,9 @@ namespace CaracolasGames.AfterimageFX
         /// <summary>Pool counters for debugging.</summary>
         public AfterimagePoolStats Stats => _pool?.Stats ?? default;
 
+        /// <summary>Ghosts successfully spawned by this controller since it was created (any source).</summary>
+        public int SpawnCount { get; private set; }
+
         // ---- public API ------------------------------------------------------------
 
         /// <summary>
@@ -293,6 +296,7 @@ namespace CaracolasGames.AfterimageFX
             ghost.Begin(FadeWithIntensity(p));
             _pool.Activate(ghost);
             _lastSpawnFrame = Time.frameCount;
+            SpawnCount++;
             return AfterimageSpawnResult.Spawned;
         }
 

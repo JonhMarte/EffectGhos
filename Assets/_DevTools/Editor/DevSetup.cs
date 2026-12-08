@@ -1,5 +1,6 @@
 using CaracolasGames.AfterimageFX.Samples;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -17,6 +18,9 @@ namespace CaracolasGames.AfterimageFX.DevTools
         private const string ObsoletePhase3Scene = Root + "/Samples/Scenes/Dev_Phase3_Representation.unity";
         private const string SampleMaterials = Root + "/Samples/Materials";
         private const string DevScene = Root + "/Samples/Scenes/Dev_Ghosts.unity";
+        private const string SampleAnimations = Root + "/Samples/Animations";
+        private const string DashClipPath = SampleAnimations + "/Dev_DashEvents.anim";
+        private const string DashControllerPath = SampleAnimations + "/Dev_DashEvents.controller";
 
         private const string PresetsFolder = Root + "/Presets";
 
@@ -63,6 +67,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             EnsureFolder(SampleMaterials);
             EnsureFolder(Root + "/Samples/Scenes");
             EnsureFolder(PresetsFolder);
+            EnsureFolder(SampleAnimations);
 
             AssetDatabase.DeleteAsset(ObsoleteGhostMaterialPath);
             AssetDatabase.DeleteAsset(ObsoletePhase3Scene);
@@ -78,6 +83,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
                 presets[i] = CreatePreset(specs[i], ghost);
             }
 
+            CreateDashAnimation();
             AssetDatabase.SaveAssets();
 
             CreateDevScene(presets, lower, upper);
@@ -179,7 +185,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             }
 
             // Keyboard-driven rig: Space, hold Shift, Up/Down, P, C.
-            GameObject keyboardRig = CreateRig("Rig - Keyboard (Space / Shift / Up / Down / P / C)", new Vector3(0f, 0f, -3f), lower, upper);
+            GameObject keyboardRig = CreateRig("Rig - Keyboard (Space / Shift / Up / Down / P / C / D)", new Vector3(0f, 0f, -3f), lower, upper);
             AddController(keyboardRig, presets[0], playOnEnable: false);
             var example = keyboardRig.AddComponent<AfterimageKeyboardExample>();
             var exampleSo = new SerializedObject(example);
@@ -191,6 +197,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             }
 
             exampleSo.ApplyModifiedPropertiesWithoutUndo();
+            AddDashTrigger(keyboardRig, presets[presets.Length - 1]);
 
             // Speed rigs: speed oscillates 0..8 m/s; trigger starts at 6 and stops below 4.5.
             AfterimageProfile dash = presets[presets.Length - 1];
@@ -202,6 +209,14 @@ namespace CaracolasGames.AfterimageFX.DevTools
             AddController(external, dash, playOnEnable: false);
             AddSpeedTrigger(external, SpeedAfterimageTrigger.SpeedSource.External);
             external.AddComponent<AfterimageExternalSpeedExample>();
+
+            // Animator rig: clip events call BeginDash / EndDash / Spawn through the bridge.
+            GameObject animated = CreateRig("Rig - Animation Events (Animator)", new Vector3(0f, 0f, -8f), lower, upper);
+            AddController(animated, presets[0], playOnEnable: false);
+            AddDashTrigger(animated, dash);
+            animated.AddComponent<AfterimageAnimationEventBridge>();
+            var animator = animated.AddComponent<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(DashControllerPath);
 
             EditorSceneManager.SaveScene(scene, DevScene);
         }
@@ -230,6 +245,44 @@ namespace CaracolasGames.AfterimageFX.DevTools
             so.FindProperty("startSpeed").floatValue = 6f;
             so.FindProperty("stopSpeed").floatValue = 4.5f;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AddDashTrigger(GameObject rigGo, AfterimageProfile dashProfile)
+        {
+            var trigger = rigGo.AddComponent<AfterimageDashTrigger>();
+            var so = new SerializedObject(trigger);
+            so.FindProperty("dashProfile").objectReferenceValue = dashProfile;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// 2 s looping clip: a strong bend swing with Animation Events. 0.4 s BeginDash, 0.9 s EndDash,
+        /// 1.5 s single Spawn. Only animates the test rig's Bend Angle; any Animator Controller works the same.
+        /// </summary>
+        private static void CreateDashAnimation()
+        {
+            AssetDatabase.DeleteAsset(DashClipPath);
+            AssetDatabase.DeleteAsset(DashControllerPath);
+
+            var clip = new AnimationClip { name = "Dev_DashEvents", frameRate = 30f };
+            var curve = new AnimationCurve(
+                new Keyframe(0f, 10f), new Keyframe(0.4f, 10f), new Keyframe(0.65f, 70f),
+                new Keyframe(0.9f, 10f), new Keyframe(1.5f, 45f), new Keyframe(2f, 10f));
+            clip.SetCurve("", typeof(ProceduralSkinnedTestRig), "bendAngle", curve);
+
+            AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+
+            AnimationUtility.SetAnimationEvents(clip, new[]
+            {
+                new AnimationEvent { time = 0.4f, functionName = nameof(AfterimageAnimationEventBridge.BeginDashFromAnimationEvent) },
+                new AnimationEvent { time = 0.9f, functionName = nameof(AfterimageAnimationEventBridge.EndDashFromAnimationEvent) },
+                new AnimationEvent { time = 1.5f, functionName = nameof(AfterimageAnimationEventBridge.SpawnFromAnimationEvent) },
+            });
+
+            AssetDatabase.CreateAsset(clip, DashClipPath);
+            AnimatorController.CreateAnimatorControllerAtPathWithClip(DashControllerPath, clip);
         }
 
         private static void AddController(GameObject rigGo, AfterimageProfile profile, bool playOnEnable)
