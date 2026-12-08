@@ -1,0 +1,14 @@
+{
+    "name": "CaracolasGames.AfterimageFX",
+    "rootNamespace": "CaracolasGames.AfterimageFX",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
