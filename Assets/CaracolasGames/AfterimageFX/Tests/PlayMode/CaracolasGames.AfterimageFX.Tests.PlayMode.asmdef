@@ -3,6 +3,7 @@
     "rootNamespace": "CaracolasGames.AfterimageFX.Tests",
     "references": [
         "CaracolasGames.AfterimageFX",
+        "CaracolasGames.AfterimageFX.Samples",
         "CaracolasGames.AfterimageFX.Tests.Shared",
         "UnityEngine.TestRunner"
     ],

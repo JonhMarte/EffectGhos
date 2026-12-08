@@ -34,7 +34,7 @@ Shader "Caracolas Games/Afterimage FX/Ghost Unlit"
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 10     // OneMinusSrcAlpha
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4       // LessEqual
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2                // Back
-        [Toggle] _DepthPrepass ("Depth Prepass", Float) = 0
+        [ToggleUI] _DepthPrepass ("Depth Prepass", Float) = 0
     }
 
     SubShader

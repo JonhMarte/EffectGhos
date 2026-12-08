@@ -88,6 +88,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             AssetDatabase.SaveAssets();
 
             CreateDevScene(presets, lower, upper);
+            DemoSceneBuilder.Build();
             Debug.Log("[Afterimage FX Dev] Dev assets created.");
         }
 
@@ -171,6 +172,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
             mat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
             mat.SetFloat("_DepthPrepass", prepass ? 1f : 0f);
+            mat.DisableKeyword("_DEPTHPREPASS_ON"); // stale keyword from the old [Toggle] drawer
             mat.renderQueue = -1; // use the shader's queue (Transparent)
             AfterimageGhostShaderGUI.SetBlendMode(mat, blend);
             AfterimageGhostShaderGUI.SyncPrepass(mat);

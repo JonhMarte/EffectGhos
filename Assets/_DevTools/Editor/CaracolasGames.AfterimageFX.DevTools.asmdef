@@ -4,7 +4,9 @@
     "references": [
         "CaracolasGames.AfterimageFX",
         "CaracolasGames.AfterimageFX.Samples",
-        "CaracolasGames.AfterimageFX.Editor"
+        "CaracolasGames.AfterimageFX.Editor",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"
