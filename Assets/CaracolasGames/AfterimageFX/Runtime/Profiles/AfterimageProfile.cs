@@ -63,6 +63,9 @@ namespace CaracolasGames.AfterimageFX
         [SerializeField, Range(1, MaxGhostsLimit), Tooltip("Maximum ghosts alive at once for one character. PERFORMANCE: memory and draw calls grow with this value.")]
         private int maxActiveGhosts = 10;
 
+        [SerializeField, Tooltip("When Max Active Ghosts are alive: Recycle Oldest cuts the oldest ghost short and reuses it (continuous trail); Discard New skips new ghosts until one finishes.")]
+        private AfterimageSaturationPolicy saturationPolicy = AfterimageSaturationPolicy.RecycleOldest;
+
         // ---- sanitized accessors ---------------------------------------------------
 
         /// <summary>Seconds between ghosts (≥ <see cref="MinSpawnInterval"/>).</summary>
@@ -100,6 +103,9 @@ namespace CaracolasGames.AfterimageFX
 
         /// <summary>Maximum ghosts alive at once (1..<see cref="MaxGhostsLimit"/>).</summary>
         public int MaxActiveGhosts => Mathf.Clamp(maxActiveGhosts, 1, MaxGhostsLimit);
+
+        /// <summary>Behaviour when <see cref="MaxActiveGhosts"/> ghosts are alive.</summary>
+        public AfterimageSaturationPolicy SaturationPolicy => saturationPolicy;
 
         /// <summary>
         /// Ghosts expected alive at once at continuous spawning: ceil(Duration / SpawnInterval).
@@ -166,7 +172,7 @@ namespace CaracolasGames.AfterimageFX
 
             if (EstimatedConcurrentGhosts > MaxActiveGhosts)
             {
-                issues.Add($"About {EstimatedConcurrentGhosts} ghosts would be alive at once (Duration / Spawn Interval) but Max Active Ghosts is {MaxActiveGhosts}: the limit will be reached.");
+                issues.Add($"About {EstimatedConcurrentGhosts} ghosts would be alive at once (Duration / Spawn Interval) but Max Active Ghosts is {MaxActiveGhosts}: the limit will be reached. ({(saturationPolicy == AfterimageSaturationPolicy.RecycleOldest ? "oldest ghosts will be cut short" : "some ghosts will be skipped")}).");
             }
 
             return issues.Count == before;
@@ -198,6 +204,7 @@ namespace CaracolasGames.AfterimageFX
             offsetSpace = AfterimageOffsetSpace.Local;
             scale = 1f;
             maxActiveGhosts = 10;
+            saturationPolicy = AfterimageSaturationPolicy.RecycleOldest;
         }
 
         private static float Sanitize(float value, float min, float max, float fallback)

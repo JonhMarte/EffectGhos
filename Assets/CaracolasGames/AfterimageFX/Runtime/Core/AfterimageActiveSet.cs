@@ -70,6 +70,40 @@ namespace CaracolasGames.AfterimageFX
             _active.Add(instance);
         }
 
+        /// <summary>Drop ghosts destroyed from outside (no release callback). Returns how many were dropped.</summary>
+        public int RemoveDestroyed()
+        {
+            return _active.RemoveAll(i => i == null);
+        }
+
+        /// <summary>True if the set currently owns <paramref name="instance"/>.</summary>
+        public bool Contains(AfterimageInstance instance)
+        {
+            return instance != null && _active.Contains(instance);
+        }
+
+        /// <summary>
+        /// Remove the oldest live ghost WITHOUT calling the release callback and hand it to the
+        /// caller, who becomes its owner (used to recycle the oldest ghost when the pool is full).
+        /// Ghosts destroyed from outside are skipped and dropped.
+        /// </summary>
+        /// <returns>False when the set holds no live ghost.</returns>
+        public bool TryTakeOldest(out AfterimageInstance instance)
+        {
+            while (_active.Count > 0)
+            {
+                instance = _active[0];
+                _active.RemoveAt(0); // small lists (≤ 128): the shift is cheaper than a ring buffer's complexity
+                if (instance != null)
+                {
+                    return true;
+                }
+            }
+
+            instance = null;
+            return false;
+        }
+
         /// <summary>Advance every ghost to <paramref name="now"/> and release the finished ones.</summary>
         public void Tick(float now)
         {

@@ -1,0 +1,22 @@
+{
+    "name": "CaracolasGames.AfterimageFX.Tests.PlayMode",
+    "rootNamespace": "CaracolasGames.AfterimageFX.Tests",
+    "references": [
+        "CaracolasGames.AfterimageFX",
+        "CaracolasGames.AfterimageFX.Tests.Shared",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

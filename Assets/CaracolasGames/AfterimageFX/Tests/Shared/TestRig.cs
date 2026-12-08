@@ -8,7 +8,7 @@ namespace CaracolasGames.AfterimageFX.Tests
     /// Vertices at y = 0 follow Bone0, vertices at y = 1 and y = 2 follow Bone1.
     /// Two submeshes: the lower quad and the upper quad.
     /// </summary>
-    internal sealed class TestRig
+    public sealed class TestRig
     {
         public GameObject Root;
         public SkinnedMeshRenderer Renderer;
