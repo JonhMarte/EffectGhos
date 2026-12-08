@@ -1,0 +1,11 @@
+Afterimage FX - Third-Party Notices
+
+This package does not contain third-party code, models, textures, fonts, audio or other assets.
+
+All code, shaders, materials and the placeholder mannequin meshes were created for Afterimage FX.
+The demo scene also uses built-in Unity primitives (sphere, plane) and the Universal Render Pipeline
+"Lit" shader, both of which are part of Unity.
+
+Package dependencies (not included; installed through the Unity Package Manager):
+- com.unity.render-pipelines.universal (required)
+- com.unity.inputsystem (optional, sample scripts only)

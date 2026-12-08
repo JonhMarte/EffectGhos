@@ -5,6 +5,7 @@
         "CaracolasGames.AfterimageFX",
         "CaracolasGames.AfterimageFX.Samples",
         "CaracolasGames.AfterimageFX.Editor",
+        "CaracolasGames.AfterimageFX.DevTools.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"
     ],

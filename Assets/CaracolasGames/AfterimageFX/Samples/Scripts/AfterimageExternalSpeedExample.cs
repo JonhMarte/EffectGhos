@@ -8,7 +8,7 @@ namespace CaracolasGames.AfterimageFX.Samples
     /// <see cref="SpeedAfterimageTrigger.SetSpeed"/>. Set the trigger's Source to External.
     /// </summary>
     /// <remarks>
-    /// Here the speed comes from the placeholder <see cref="ProceduralSkinnedTestRig"/>. In a real
+    /// Here the speed comes from the demo <see cref="DemoMover"/>. In a real
     /// project, replace <c>ReadSpeed()</c> with your own value, for example:
     /// <code>
     /// trigger.SetSpeed(myMover.CurrentSpeed);            // your own script
@@ -25,7 +25,7 @@ namespace CaracolasGames.AfterimageFX.Samples
         private SpeedAfterimageTrigger trigger;
 
         [SerializeField, Tooltip("Source of the speed in this sample.")]
-        private ProceduralSkinnedTestRig movement;
+        private DemoMover movement;
 
         private void Awake()
         {
@@ -36,7 +36,7 @@ namespace CaracolasGames.AfterimageFX.Samples
 
             if (movement == null)
             {
-                movement = GetComponent<ProceduralSkinnedTestRig>();
+                movement = GetComponent<DemoMover>();
             }
         }
 
@@ -50,7 +50,7 @@ namespace CaracolasGames.AfterimageFX.Samples
 
         private float ReadSpeed()
         {
-            return movement != null ? movement.CurrentSpeed : 0f;
+            return movement != null ? movement.Speed : 0f;
         }
     }
 }

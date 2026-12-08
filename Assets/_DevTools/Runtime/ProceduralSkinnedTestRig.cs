@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CaracolasGames.AfterimageFX.Samples
+namespace CaracolasGames.AfterimageFX.DevTools
 {
     /// <summary>
     /// PLACEHOLDER test subject (not a character): builds a skinned tube with a chain of bones at
@@ -11,7 +11,7 @@ namespace CaracolasGames.AfterimageFX.Samples
     /// Ownership: the generated mesh is created in Awake and destroyed in OnDestroy by this component.
     /// Bones are child GameObjects and are destroyed with it.
     /// </remarks>
-    [AddComponentMenu("Caracolas Games/Afterimage FX/Diagnostics/Procedural Skinned Test Rig")]
+    [AddComponentMenu("Afterimage FX Dev/Procedural Skinned Test Rig")]
     [RequireComponent(typeof(SkinnedMeshRenderer))]
     public sealed class ProceduralSkinnedTestRig : MonoBehaviour
     {

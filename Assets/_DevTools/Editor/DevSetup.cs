@@ -1,5 +1,6 @@
 using CaracolasGames.AfterimageFX.Editor;
 using CaracolasGames.AfterimageFX.Samples;
+using CaracolasGames.AfterimageFX.DevTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -17,9 +18,10 @@ namespace CaracolasGames.AfterimageFX.DevTools
         public const string GhostMaterialPath = Root + "/Materials/AfterimageGhost_Default.mat";
         private const string ObsoleteGhostMaterialPath = Root + "/Materials/AfterimageGhost_URPUnlit_Provisional.mat";
         private const string ObsoletePhase3Scene = Root + "/Samples/Scenes/Dev_Phase3_Representation.unity";
-        private const string SampleMaterials = Root + "/Samples/Materials";
-        private const string DevScene = Root + "/Samples/Scenes/Dev_Ghosts.unity";
-        private const string SampleAnimations = Root + "/Samples/Animations";
+        private const string DevRoot = "Assets/_DevTools";
+        private const string SampleMaterials = DevRoot + "/Materials";
+        private const string DevScene = DevRoot + "/Scenes/Dev_Ghosts.unity";
+        private const string SampleAnimations = DevRoot + "/Animations";
         private const string DashClipPath = SampleAnimations + "/Dev_DashEvents.anim";
         private const string DashControllerPath = SampleAnimations + "/Dev_DashEvents.controller";
 
@@ -67,6 +69,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             EnsureFolder(Root + "/Materials");
             EnsureFolder(SampleMaterials);
             EnsureFolder(Root + "/Samples/Scenes");
+            EnsureFolder(DevRoot + "/Scenes");
             EnsureFolder(PresetsFolder);
             EnsureFolder(SampleAnimations);
 
@@ -257,7 +260,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             GameObject external = CreateRig("Rig - Speed (External SetSpeed)", new Vector3(7f, 0f, -3f), lower, upper, speedVariation: 4f);
             AddController(external, dash, playOnEnable: false);
             AddSpeedTrigger(external, SpeedAfterimageTrigger.SpeedSource.External);
-            external.AddComponent<AfterimageExternalSpeedExample>();
+            external.AddComponent<DevRigSpeedReporter>();
 
             // Animator rig: clip events call BeginDash / EndDash / Spawn through the bridge.
             GameObject animated = CreateRig("Rig - Animation Events (Animator)", new Vector3(0f, 0f, -8f), lower, upper);

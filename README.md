@@ -4,7 +4,7 @@
 
 Afterimage FX freezes the current pose of a 3D character and leaves fading ghost silhouettes behind it. You can trigger it by hand, by movement speed, by a dash, or from Animation Events. It is built as a Unity Asset Store tool. The core has no coupling to Rigidbody, CharacterController, NavMeshAgent or Animator, so it works with any movement or animation system.
 
-> **Status: pre-1.0, in development.** Every automated test passes (EditMode 173/173, PlayMode 80/80 on Unity 6000.2.12f1 + URP 17.2.0, Windows 11, batch mode without GPU). Visual checks, player builds, mobile devices and performance measurements are **still pending**. See [Known limitations](#known-limitations) and the [QA matrix](Assets/CaracolasGames/AfterimageFX/Documentation/Dev/Phase15_QA_Matrix.md).
+> **Status: pre-1.0, in development.** Every automated test passes (EditMode 173/173, PlayMode 80/80 on Unity 6000.2.12f1 + URP 17.2.0, Windows 11, batch mode without GPU). Visual checks, player builds, mobile devices and performance measurements are **still pending**. See [Known limitations](#known-limitations) and the [QA matrix](DevNotes/Phase15_QA_Matrix.md).
 
 ---
 
@@ -335,8 +335,9 @@ Assets/
 │   ├── Presets/                       # 4 AfterimageProfile assets
 │   ├── Samples/                       # Demo scene, placeholder mannequin, example scripts
 │   ├── Tests/                         # EditMode, Editor and PlayMode tests
-│   └── Documentation/                 # Usage guide (PDF, Spanish) and per-phase dev notes
-└── _DevTools/                         # Development-only generators (not shipped)
+│   └── Documentation/                 # Usage guide (PDF, Spanish)
+├── _DevTools/                         # Development-only: generators, dev scene, test rig (not shipped)
+DevNotes/                              # Per-phase development notes and audit (Spanish, not shipped)
 ```
 
 ## Running the tests
@@ -378,8 +379,8 @@ The tests cover:
 ## Documentation
 
 - **Usage and implementation guide (Spanish, PDF):** [`Documentation/AfterimageFX_Guia_Uso_ES.pdf`](Assets/CaracolasGames/AfterimageFX/Documentation/AfterimageFX_Guia_Uso_ES.pdf)
-- **QA matrix:** [`Documentation/Dev/Phase15_QA_Matrix.md`](Assets/CaracolasGames/AfterimageFX/Documentation/Dev/Phase15_QA_Matrix.md)
-- **Per-phase development notes (Spanish):** [`Documentation/Dev/`](Assets/CaracolasGames/AfterimageFX/Documentation/Dev/)
+- **QA matrix:** [`DevNotes/Phase15_QA_Matrix.md`](DevNotes/Phase15_QA_Matrix.md)
+- **Per-phase development notes (Spanish):** [`DevNotes/`](DevNotes/) (not part of the package)
 - The English buyer documentation is planned for v1.0.
 
 ---
