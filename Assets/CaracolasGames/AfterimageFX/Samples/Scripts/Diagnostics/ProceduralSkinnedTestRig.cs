@@ -34,10 +34,19 @@ namespace CaracolasGames.AfterimageFX.Samples
         [SerializeField, Tooltip("Speed along the path in world units per second.")]
         private float pathSpeed = 4f;
 
+        [SerializeField, Min(0f), Tooltip("Speed oscillates between Path Speed minus and plus this value (never below 0).")]
+        private float speedVariation = 0f;
+
+        [SerializeField, Min(0.1f), Tooltip("Seconds for one full speed oscillation.")]
+        private float variationPeriod = 4f;
+
         private Transform[] _bones;
         private Mesh _mesh;
         private Vector3 _origin;
         private float _pathAngle;
+
+        /// <summary>Current speed along the path in m/s (what a movement script would report).</summary>
+        public float CurrentSpeed { get; private set; }
 
         private void Awake()
         {
@@ -60,12 +69,17 @@ namespace CaracolasGames.AfterimageFX.Samples
                 _bones[i].localRotation = Quaternion.Euler(0f, 0f, angle);
             }
 
+            CurrentSpeed = Mathf.Max(0f, pathSpeed + Mathf.Sin(t * Mathf.PI * 2f / variationPeriod) * speedVariation);
             if (pathRadius > 0f)
             {
-                _pathAngle += pathSpeed / pathRadius * Time.deltaTime;
+                _pathAngle += CurrentSpeed / pathRadius * Time.deltaTime;
                 var offset = new Vector3(Mathf.Cos(_pathAngle), 0f, Mathf.Sin(_pathAngle)) * pathRadius;
                 Vector3 tangent = new Vector3(-Mathf.Sin(_pathAngle), 0f, Mathf.Cos(_pathAngle));
                 transform.SetPositionAndRotation(_origin + offset, Quaternion.LookRotation(tangent, Vector3.up));
+            }
+            else
+            {
+                CurrentSpeed = 0f;
             }
         }
 

@@ -18,6 +18,9 @@ namespace CaracolasGames.AfterimageFX
     /// <see cref="AfterimageSpawnResult.NotConfigured"/> and a single warning is logged. Without a profile
     /// a built-in default profile is used (one warning); it has no material, so ghosts use the
     /// character's own materials and do not fade unless those shaders expose _GhostColor.</para>
+    /// <para><b>One ghost per frame:</b> however many triggers or scripts call <see cref="Spawn"/> in the
+    /// same frame, only the first one spawns (the others get
+    /// <see cref="AfterimageSpawnResult.AlreadySpawnedThisFrame"/>), since they would copy the same pose.</para>
     /// <para><b>Timing:</b> continuous ghosts are captured in LateUpdate, after the Animator has posed
     /// the character this frame. A <see cref="Spawn"/> call from Update captures the pose the character
     /// had at the end of the previous frame.</para>
@@ -55,6 +58,7 @@ namespace CaracolasGames.AfterimageFX
         private float _nextSpawnTime;
         private bool _warnedMissingRenderer;
         private bool _warnedMissingProfile;
+        private int _lastSpawnFrame = -1;
 
         // ---- state -----------------------------------------------------------------
 
@@ -249,6 +253,11 @@ namespace CaracolasGames.AfterimageFX
                 return AfterimageSpawnResult.NotConfigured;
             }
 
+            if (Time.frameCount == _lastSpawnFrame)
+            {
+                return AfterimageSpawnResult.AlreadySpawnedThisFrame;
+            }
+
             if (Intensity <= 0f)
             {
                 return AfterimageSpawnResult.ZeroIntensity;
@@ -283,6 +292,7 @@ namespace CaracolasGames.AfterimageFX
 
             ghost.Begin(FadeWithIntensity(p));
             _pool.Activate(ghost);
+            _lastSpawnFrame = Time.frameCount;
             return AfterimageSpawnResult.Spawned;
         }
 

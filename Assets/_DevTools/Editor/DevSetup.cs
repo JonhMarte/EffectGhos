@@ -192,10 +192,21 @@ namespace CaracolasGames.AfterimageFX.DevTools
 
             exampleSo.ApplyModifiedPropertiesWithoutUndo();
 
+            // Speed rigs: speed oscillates 0..8 m/s; trigger starts at 6 and stops below 4.5.
+            AfterimageProfile dash = presets[presets.Length - 1];
+            GameObject measured = CreateRig("Rig - Speed (Measure Transform)", new Vector3(-7f, 0f, -3f), lower, upper, speedVariation: 4f);
+            AddController(measured, dash, playOnEnable: false);
+            AddSpeedTrigger(measured, SpeedAfterimageTrigger.SpeedSource.MeasureTransform);
+
+            GameObject external = CreateRig("Rig - Speed (External SetSpeed)", new Vector3(7f, 0f, -3f), lower, upper, speedVariation: 4f);
+            AddController(external, dash, playOnEnable: false);
+            AddSpeedTrigger(external, SpeedAfterimageTrigger.SpeedSource.External);
+            external.AddComponent<AfterimageExternalSpeedExample>();
+
             EditorSceneManager.SaveScene(scene, DevScene);
         }
 
-        private static GameObject CreateRig(string name, Vector3 position, Material lower, Material upper)
+        private static GameObject CreateRig(string name, Vector3 position, Material lower, Material upper, float speedVariation = 0f)
         {
             var rigGo = new GameObject(name);
             rigGo.transform.position = position;
@@ -205,9 +216,20 @@ namespace CaracolasGames.AfterimageFX.DevTools
             rigSo.FindProperty("lowerMaterial").objectReferenceValue = lower;
             rigSo.FindProperty("upperMaterial").objectReferenceValue = upper;
             rigSo.FindProperty("pathRadius").floatValue = 1.6f;
+            rigSo.FindProperty("speedVariation").floatValue = speedVariation;
             rigSo.ApplyModifiedPropertiesWithoutUndo();
 
             return rigGo;
+        }
+
+        private static void AddSpeedTrigger(GameObject rigGo, SpeedAfterimageTrigger.SpeedSource source)
+        {
+            var trigger = rigGo.AddComponent<SpeedAfterimageTrigger>();
+            var so = new SerializedObject(trigger);
+            so.FindProperty("source").enumValueIndex = (int)source;
+            so.FindProperty("startSpeed").floatValue = 6f;
+            so.FindProperty("stopSpeed").floatValue = 4.5f;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void AddController(GameObject rigGo, AfterimageProfile profile, bool playOnEnable)

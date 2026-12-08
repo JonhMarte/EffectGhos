@@ -26,6 +26,12 @@ namespace CaracolasGames.AfterimageFX
 
         /// <summary>The pose capture failed; see <see cref="AfterimageController.LastCaptureStatus"/>.</summary>
         CaptureFailed,
+
+        /// <summary>
+        /// A ghost was already spawned this frame (by another trigger or call). A second one would copy
+        /// the same pose, so it is skipped.
+        /// </summary>
+        AlreadySpawnedThisFrame,
     }
 
     /// <summary>What <see cref="AfterimageController.Stop()"/> does with ghosts already on screen.</summary>

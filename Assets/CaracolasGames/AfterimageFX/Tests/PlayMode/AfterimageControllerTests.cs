@@ -81,7 +81,6 @@ namespace CaracolasGames.AfterimageFX.Tests
             Assert.IsTrue(_controller.UsesDefaultProfile);
             Assert.IsNotNull(_controller.Profile);
             Assert.IsTrue(_controller.Spawn());
-            Assert.IsTrue(_controller.Spawn());
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -173,14 +172,17 @@ namespace CaracolasGames.AfterimageFX.Tests
             Assert.AreEqual(0, _controller.Stats.Active);
         }
 
-        [Test]
-        public void SetProfile_AppliesLimitImmediately()
+        [UnityTest]
+        public IEnumerator SetProfile_AppliesLimitImmediately()
         {
             NewController();
             for (int i = 0; i < 6; i++)
             {
                 _controller.Spawn();
+                yield return null; // one ghost per frame
             }
+
+            Assert.AreEqual(6, _controller.ActiveGhostCount);
 
             AfterimageProfile small = TestProfiles.Create(_ghostMat, maxActiveGhosts: 2);
             try
@@ -194,6 +196,19 @@ namespace CaracolasGames.AfterimageFX.Tests
                 _controller.SetProfile(_profile);
                 Object.DestroyImmediate(small);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator SecondSpawnInSameFrame_IsSkipped()
+        {
+            NewController();
+            Assert.IsTrue(_controller.Spawn());
+            Assert.IsFalse(_controller.Spawn());
+            Assert.AreEqual(AfterimageSpawnResult.AlreadySpawnedThisFrame, _controller.LastSpawnResult);
+            Assert.AreEqual(1, _controller.ActiveGhostCount);
+
+            yield return null;
+            Assert.IsTrue(_controller.Spawn(), "next frame spawns again");
         }
 
         [Test]

@@ -16,12 +16,16 @@ namespace CaracolasGames.AfterimageFX.Samples
         [SerializeField, Tooltip("Height of the label above the controller's target, in metres.")]
         private float height = 2.6f;
 
+        private SpeedAfterimageTrigger _speedTrigger;
+
         private void Awake()
         {
             if (controller == null)
             {
                 controller = GetComponent<AfterimageController>();
             }
+
+            _speedTrigger = GetComponent<SpeedAfterimageTrigger>();
         }
 
         private void OnGUI()
@@ -43,8 +47,11 @@ namespace CaracolasGames.AfterimageFX.Samples
             string text =
                 $"{controller.Profile.name}  {(controller.IsPlaying ? "PLAYING" : "stopped")}  x{controller.Intensity:0.0}\n" +
                 $"active {s.Active}/{controller.Profile.MaxActiveGhosts}  pooled {s.Inactive}  last {controller.LastSpawnResult}\n" +
-                $"created {s.Created}  recycled {s.Recycled}  discarded {s.Discarded}";
-            GUI.Label(new Rect(screen.x - 130f, Screen.height - screen.y - 60f, 260f, 60f), text);
+                $"created {s.Created}  recycled {s.Recycled}  discarded {s.Discarded}" +
+                (_speedTrigger != null
+                    ? $"\nspeed {_speedTrigger.CurrentSpeed:0.0} m/s ({_speedTrigger.Source})  {(_speedTrigger.IsActive ? "ON" : "off")}"
+                    : string.Empty);
+            GUI.Label(new Rect(screen.x - 130f, Screen.height - screen.y - 75f, 260f, 75f), text);
         }
     }
 }
