@@ -245,7 +245,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
         /// </summary>
         private static void CreateMultiRendererRig(Vector3 position, AfterimageProfile profile, Material lower, Material upper)
         {
-            GameObject body = CreateRig("Rig - Multi Renderer (body + cape + hair + sword)", position, lower, upper);
+            GameObject body = CreateRig("Rig - Multi Renderer (skinned body/cape/hair/sword + static helmet/pads)", position, lower, upper);
             AddController(body, profile, playOnEnable: true);
 
             SkinnedMeshRenderer cape = CreatePart(body, "Cape", new Vector3(0f, 0.3f, -0.35f), 1.5f, 0.12f, upper, lower);
@@ -258,7 +258,29 @@ namespace CaracolasGames.AfterimageFX.DevTools
             var so = new SerializedObject(body.GetComponent<AfterimageController>());
             SetList(so.FindProperty("additionalRenderers"), cape, hair, sword, shield, aura);
             SetList(so.FindProperty("ignoredRenderers"), aura);
+
+            // Static parts (Phase 11): helmet, two shoulder pads sharing one mesh, an inactive lantern.
+            MeshRenderer helmet = CreateStaticPart(body, "Helmet (static)", PrimitiveType.Sphere, new Vector3(0f, 2.25f, 0f), new Vector3(0.45f, 0.3f, 0.45f), upper);
+            MeshRenderer padL = CreateStaticPart(body, "Pad L (static, shared mesh)", PrimitiveType.Cube, new Vector3(-0.3f, 1.6f, 0f), new Vector3(0.2f, 0.12f, 0.3f), lower);
+            MeshRenderer padR = CreateStaticPart(body, "Pad R (static, shared mesh)", PrimitiveType.Cube, new Vector3(0.3f, 1.6f, 0f), new Vector3(0.2f, 0.12f, 0.3f), lower);
+            MeshRenderer lantern = CreateStaticPart(body, "Lantern (static, inactive)", PrimitiveType.Cylinder, new Vector3(-0.5f, 0.6f, 0.2f), new Vector3(0.15f, 0.15f, 0.15f), upper);
+            lantern.gameObject.SetActive(false);
+            SetList(so.FindProperty("staticRenderers"), helmet, padL, padR, lantern);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static MeshRenderer CreateStaticPart(GameObject parent, string name, PrimitiveType type,
+            Vector3 localPosition, Vector3 localScale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localScale = localScale;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            return renderer;
         }
 
         private static SkinnedMeshRenderer CreatePart(GameObject parent, string name, Vector3 localPosition,

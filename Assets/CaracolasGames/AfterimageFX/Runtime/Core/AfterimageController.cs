@@ -31,6 +31,9 @@ namespace CaracolasGames.AfterimageFX
     /// Disabled renderers, inactive GameObjects and entries listed in Ignored Renderers are skipped at
     /// capture time. <see cref="FindUnassignedChildRenderers"/> lists candidates without assigning them, so the
     /// user can confirm the selection.</para>
+    /// <para><b>Static parts (optional):</b> rigid MeshFilter + MeshRenderer parts (a sword, a helmet) go in
+    /// Static Renderers. They use a separate capture path (<see cref="StaticPoseCapture"/>) that references their
+    /// shared mesh instead of copying it, and join the same ghost as the skinned parts.</para>
     /// <para><b>Ownership:</b> the controller owns an <see cref="AfterimagePool"/> (ghost GameObjects,
     /// their meshes and their container) and destroys it in OnDestroy. Profiles and materials are
     /// assets owned by the user and are never modified.</para>
@@ -45,8 +48,11 @@ namespace CaracolasGames.AfterimageFX
         [SerializeField, Tooltip("Other renderers of the same character (clothes, hair, armour, accessories). Captured into the same ghost.")]
         private List<SkinnedMeshRenderer> additionalRenderers = new List<SkinnedMeshRenderer>();
 
+        [SerializeField, Tooltip("Optional rigid parts (MeshFilter + MeshRenderer: weapons, helmets, props). Captured into the same ghost; their mesh is referenced, never copied or modified.")]
+        private List<MeshRenderer> staticRenderers = new List<MeshRenderer>();
+
         [SerializeField, Tooltip("Renderers never captured, even if listed above, and never suggested by child discovery.")]
-        private List<SkinnedMeshRenderer> ignoredRenderers = new List<SkinnedMeshRenderer>();
+        private List<Renderer> ignoredRenderers = new List<Renderer>();
 
         [SerializeField, Tooltip("Look, timing and limits. Empty = built-in default (no material, no fade).")]
         private AfterimageProfile profile;
@@ -73,14 +79,15 @@ namespace CaracolasGames.AfterimageFX
         private bool _warnedMissingProfile;
         private int _lastSpawnFrame = -1;
         private readonly List<SkinnedMeshRenderer> _captureList = new List<SkinnedMeshRenderer>(8);
+        private readonly List<MeshRenderer> _staticCaptureList = new List<MeshRenderer>(4);
 
         // ---- state -----------------------------------------------------------------
 
         /// <summary>True while ghosts are spawned continuously.</summary>
         public bool IsPlaying { get; private set; }
 
-        /// <summary>True when at least one renderer (main or additional) is assigned and alive.</summary>
-        public bool IsConfigured => targetRenderer != null || HasAnyAdditional();
+        /// <summary>True when at least one renderer (main, additional or static) is assigned and alive.</summary>
+        public bool IsConfigured => targetRenderer != null || HasAny(additionalRenderers) || HasAny(staticRenderers);
 
         /// <summary>Result of the last <see cref="Spawn"/> (manual or continuous).</summary>
         public AfterimageSpawnResult LastSpawnResult { get; private set; } = AfterimageSpawnResult.Spawned;
@@ -107,7 +114,10 @@ namespace CaracolasGames.AfterimageFX
         public IReadOnlyList<SkinnedMeshRenderer> AdditionalRenderers => additionalRenderers;
 
         /// <summary>Renderers excluded from capture and from discovery.</summary>
-        public IReadOnlyList<SkinnedMeshRenderer> IgnoredRenderers => ignoredRenderers;
+        public IReadOnlyList<Renderer> IgnoredRenderers => ignoredRenderers;
+
+        /// <summary>Static MeshRenderers captured into the same ghost. Edit with <see cref="AddStaticRenderer"/>, <see cref="RemoveStaticRenderer"/> and <see cref="SetStaticRenderers"/>.</summary>
+        public IReadOnlyList<MeshRenderer> StaticRenderers => staticRenderers;
 
         /// <summary>Renderer copied into each ghost.</summary>
         public SkinnedMeshRenderer TargetRenderer
@@ -251,7 +261,7 @@ namespace CaracolasGames.AfterimageFX
         }
 
         /// <summary>Exclude (<paramref name="ignored"/> true) or re-include a renderer.</summary>
-        public void SetIgnored(SkinnedMeshRenderer renderer, bool ignored)
+        public void SetIgnored(Renderer renderer, bool ignored)
         {
             if (renderer == null)
             {
@@ -269,7 +279,7 @@ namespace CaracolasGames.AfterimageFX
         }
 
         /// <summary>True when <paramref name="renderer"/> is in Ignored Renderers.</summary>
-        public bool IsIgnored(SkinnedMeshRenderer renderer)
+        public bool IsIgnored(Renderer renderer)
         {
             return renderer != null && ignoredRenderers.Contains(renderer);
         }
@@ -293,6 +303,65 @@ namespace CaracolasGames.AfterimageFX
             {
                 SkinnedMeshRenderer r = results[i];
                 if (r == targetRenderer || additionalRenderers.Contains(r) || ignoredRenderers.Contains(r))
+                {
+                    results.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>Replace the static renderers (null entries and duplicates are dropped).</summary>
+        public void SetStaticRenderers(IEnumerable<MeshRenderer> renderers)
+        {
+            staticRenderers.Clear();
+            if (renderers != null)
+            {
+                foreach (MeshRenderer r in renderers)
+                {
+                    AddStaticRenderer(r);
+                }
+            }
+
+            _warnedMissingRenderer = false;
+        }
+
+        /// <summary>Add a static MeshRenderer part to the ghost.</summary>
+        /// <returns>False if it is null or already assigned.</returns>
+        public bool AddStaticRenderer(MeshRenderer renderer)
+        {
+            if (renderer == null || staticRenderers.Contains(renderer))
+            {
+                return false;
+            }
+
+            staticRenderers.Add(renderer);
+            _warnedMissingRenderer = false;
+            return true;
+        }
+
+        /// <summary>Remove a static MeshRenderer part.</summary>
+        public bool RemoveStaticRenderer(MeshRenderer renderer)
+        {
+            return renderer != null && staticRenderers.Remove(renderer);
+        }
+
+        /// <summary>
+        /// List the MeshRenderers (with a MeshFilter) under this GameObject that are not assigned and not
+        /// ignored. Nothing is assigned: confirm the selection, then call <see cref="AddStaticRenderer"/>.
+        /// </summary>
+        /// <param name="results">Cleared and filled with the candidates, in hierarchy order.</param>
+        /// <param name="includeInactive">Also list renderers on inactive GameObjects.</param>
+        public void FindUnassignedChildStaticRenderers(List<MeshRenderer> results, bool includeInactive = false)
+        {
+            if (results == null)
+            {
+                return;
+            }
+
+            GetComponentsInChildren(includeInactive, results);
+            for (int i = results.Count - 1; i >= 0; i--)
+            {
+                MeshRenderer r = results[i];
+                if (staticRenderers.Contains(r) || ignoredRenderers.Contains(r) || !r.TryGetComponent(out MeshFilter _))
                 {
                     results.RemoveAt(i);
                 }
@@ -367,7 +436,7 @@ namespace CaracolasGames.AfterimageFX
                 if (!_warnedMissingRenderer)
                 {
                     _warnedMissingRenderer = true;
-                    Debug.LogWarning($"[Afterimage FX] '{name}': no Target Renderer or Additional Renderers assigned; ghosts are not spawned.", this);
+                    Debug.LogWarning($"[Afterimage FX] '{name}': no Target Renderer, Additional Renderers or Static Renderers assigned; ghosts are not spawned.", this);
                 }
 
                 return AfterimageSpawnResult.NotConfigured;
@@ -423,7 +492,7 @@ namespace CaracolasGames.AfterimageFX
             AfterimagePlacement placement = p.ToPlacement();
             CaptureStatus status;
 
-            if (_captureList.Count == 1)
+            if (_captureList.Count == 1 && _staticCaptureList.Count == 0)
             {
                 // Single renderer: keep the detailed failure reason (disabled, inactive, no mesh…).
                 status = ghost.CaptureFrom(_captureList[0], p.Material, options, placement);
@@ -431,15 +500,16 @@ namespace CaracolasGames.AfterimageFX
             }
             else
             {
-                status = ghost.CaptureFrom(_captureList, p.Material, options, placement, out int pieces);
+                status = ghost.CaptureFrom(_captureList, _staticCaptureList, p.Material, options, placement, out int pieces);
                 LastCapturedPieceCount = pieces;
             }
 
             _captureList.Clear(); // do not keep references alive between spawns
+            _staticCaptureList.Clear();
             return status;
         }
 
-        /// <summary>Target Renderer first (pivot), then the additional ones, minus ignored entries.</summary>
+        /// <summary>Target Renderer first (pivot), then the additional ones, then static parts, minus ignored entries.</summary>
         private void BuildCaptureList()
         {
             _captureList.Clear();
@@ -456,13 +526,23 @@ namespace CaracolasGames.AfterimageFX
                     _captureList.Add(r);
                 }
             }
+
+            _staticCaptureList.Clear();
+            for (int i = 0; i < staticRenderers.Count; i++)
+            {
+                MeshRenderer r = staticRenderers[i];
+                if (r != null && !ignoredRenderers.Contains(r))
+                {
+                    _staticCaptureList.Add(r);
+                }
+            }
         }
 
-        private bool HasAnyAdditional()
+        private static bool HasAny<T>(List<T> renderers) where T : Renderer
         {
-            for (int i = 0; i < additionalRenderers.Count; i++)
+            for (int i = 0; i < renderers.Count; i++)
             {
-                if (additionalRenderers[i] != null)
+                if (renderers[i] != null)
                 {
                     return true;
                 }

@@ -18,6 +18,8 @@ namespace CaracolasGames.AfterimageFX
     /// <para><b>Ownership:</b> the instance owns one mesh per piece, created when the piece is created and
     /// destroyed in OnDestroy. Destroying the instance's GameObject (directly, or by unloading its scene)
     /// releases every mesh. Pieces are created on demand and kept for reuse; unused pieces are hidden.
+    /// Static MeshRenderer pieces draw a reference to the source's shared mesh instead: it is never copied,
+    /// modified or destroyed by the ghost, and the reference is dropped when the piece is hidden.
     /// Materials are never instanced: renderers only hold references to shared materials.</para>
     /// <para>Create instances with <see cref="Create"/> so the root is active and unparented.
     /// An instance created under an inactive parent never runs Awake/OnDestroy and would leak its meshes.</para>
@@ -72,8 +74,14 @@ namespace CaracolasGames.AfterimageFX
         /// <summary>Renderer of piece <paramref name="index"/> (0..PieceCapacity-1).</summary>
         public MeshRenderer GetPieceRenderer(int index) => _pieces[index].Renderer;
 
-        /// <summary>Mesh owned by piece <paramref name="index"/> (0..PieceCapacity-1).</summary>
-        public Mesh GetPieceMesh(int index) => _pieces[index].Mesh;
+        /// <summary>
+        /// Mesh drawn by piece <paramref name="index"/> (0..PieceCapacity-1): the ghost's own baked mesh for a
+        /// skinned source, or the source's shared mesh (not owned) for a static one.
+        /// </summary>
+        public Mesh GetPieceMesh(int index) => _pieces[index].Filter.sharedMesh;
+
+        /// <summary>True when piece <paramref name="index"/> draws a mesh owned by this ghost (skinned or unused).</summary>
+        public bool OwnsPieceMesh(int index) => _pieces[index].Filter.sharedMesh == _pieces[index].Mesh;
 
         /// <summary>
         /// Create an active, unparented, hidden instance. Destroy its GameObject to release it.
@@ -146,6 +154,8 @@ namespace CaracolasGames.AfterimageFX
                 return status;
             }
 
+            piece.Filter.sharedMesh = piece.Mesh;
+
             PrepareMaterials(piece, source, overrideMaterial);
             PlacePieces(1, placement);
             SetVisiblePieces(1);
@@ -185,13 +195,40 @@ namespace CaracolasGames.AfterimageFX
             in AfterimagePlacement placement,
             out int capturedPieces)
         {
+            return CaptureFrom(sources, null, overrideMaterial, options, placement, out capturedPieces);
+        }
+
+        /// <summary>
+        /// Capture skinned renderers and static <see cref="MeshRenderer"/>s into one ghost: skinned ones first,
+        /// in list order, then static ones. Skinned renderers are baked into meshes owned by the ghost;
+        /// static renderers are drawn with a <b>reference</b> to their MeshFilter's shared mesh (never copied,
+        /// modified or destroyed, see <see cref="StaticPoseCapture"/>). Unusable and duplicate entries are
+        /// skipped; the first captured renderer is the pivot for offset and scale.
+        /// </summary>
+        /// <param name="skinned">Skinned renderers to copy (may be null).</param>
+        /// <param name="statics">Static renderers to copy (may be null).</param>
+        /// <param name="overrideMaterial">Material for every submesh of every piece, or null to keep each renderer's own materials.</param>
+        /// <param name="options">Capture options (<see cref="CaptureOptions.BakeScaleIntoVertices"/> and
+        /// <see cref="CaptureOptions.RecalculateBounds"/> only affect skinned renderers).</param>
+        /// <param name="placement">Offset and scale of the whole silhouette around the pivot.</param>
+        /// <param name="capturedPieces">Number of renderers captured.</param>
+        /// <returns><see cref="CaptureStatus.Success"/> if at least one renderer was captured;
+        /// otherwise <see cref="CaptureStatus.NoSources"/> and the instance is hidden.</returns>
+        public CaptureStatus CaptureFrom(
+            IReadOnlyList<SkinnedMeshRenderer> skinned,
+            IReadOnlyList<MeshRenderer> statics,
+            Material overrideMaterial,
+            in CaptureOptions options,
+            in AfterimagePlacement placement,
+            out int capturedPieces)
+        {
             capturedPieces = 0;
-            if (sources != null)
+            if (skinned != null)
             {
-                for (int i = 0; i < sources.Count; i++)
+                for (int i = 0; i < skinned.Count; i++)
                 {
-                    SkinnedMeshRenderer source = sources[i];
-                    if (source == null || IsDuplicate(sources, i))
+                    SkinnedMeshRenderer source = skinned[i];
+                    if (source == null || IsDuplicate(skinned, i))
                     {
                         continue;
                     }
@@ -202,6 +239,29 @@ namespace CaracolasGames.AfterimageFX
                         continue; // excluded (disabled, inactive, no mesh…); the next source reuses this piece
                     }
 
+                    piece.Filter.sharedMesh = piece.Mesh;
+                    PrepareMaterials(piece, source, overrideMaterial);
+                    capturedPieces++;
+                }
+            }
+
+            if (statics != null)
+            {
+                for (int i = 0; i < statics.Count; i++)
+                {
+                    MeshRenderer source = statics[i];
+                    if (source == null || IsDuplicate(statics, i) || IsOwnPiece(source))
+                    {
+                        continue;
+                    }
+
+                    GhostPiece piece = PieceAt(capturedPieces);
+                    if (StaticPoseCapture.TryCapture(source, options, out piece.Pose) != CaptureStatus.Success)
+                    {
+                        continue;
+                    }
+
+                    piece.Filter.sharedMesh = piece.Pose.Mesh; // reference, not owned
                     PrepareMaterials(piece, source, overrideMaterial);
                     capturedPieces++;
                 }
@@ -302,9 +362,15 @@ namespace CaracolasGames.AfterimageFX
 
         // ---- internals -------------------------------------------------------------
 
-        private static bool IsDuplicate(IReadOnlyList<SkinnedMeshRenderer> sources, int index)
+        /// <summary>A ghost must never capture its own pieces (e.g. a static list built with GetComponentsInChildren).</summary>
+        private bool IsOwnPiece(Renderer source)
         {
-            SkinnedMeshRenderer s = sources[index];
+            return source.transform.IsChildOf(transform);
+        }
+
+        private static bool IsDuplicate<T>(IReadOnlyList<T> sources, int index) where T : Renderer
+        {
+            T s = sources[index];
             for (int j = 0; j < index; j++)
             {
                 if (sources[j] == s)
@@ -316,7 +382,7 @@ namespace CaracolasGames.AfterimageFX
             return false;
         }
 
-        private static void PrepareMaterials(GhostPiece piece, SkinnedMeshRenderer source, Material overrideMaterial)
+        private static void PrepareMaterials(GhostPiece piece, Renderer source, Material overrideMaterial)
         {
             piece.Transform.gameObject.layer = source.gameObject.layer;
 
@@ -378,6 +444,11 @@ namespace CaracolasGames.AfterimageFX
                 }
 
                 bool visible = i < count;
+                if (!visible)
+                {
+                    _pieces[i].Filter.sharedMesh = _pieces[i].Mesh; // drop references to static source meshes
+                }
+
                 if (!visible || !r.enabled)
                 {
                     r.SetPropertyBlock(null);

@@ -21,7 +21,7 @@ namespace CaracolasGames.AfterimageFX
         /// <summary>The renderer's GameObject is not active in the hierarchy.</summary>
         GameObjectInactive,
 
-        /// <summary>The renderer has no shared mesh assigned.</summary>
+        /// <summary>The renderer has no shared mesh assigned (static renderers: no MeshFilter, or the MeshFilter has no mesh).</summary>
         MissingSourceMesh,
 
         /// <summary>The renderer's shared mesh has no vertices.</summary>
