@@ -203,6 +203,54 @@ namespace CaracolasGames.AfterimageFX.Tests
         }
 
         [Test]
+        public void Placement_WorldOffset_MovesGhost()
+        {
+            _rig.Root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var placement = new AfterimagePlacement(new Vector3(0f, 0.5f, 1f), AfterimageOffsetSpace.World, 1f);
+            _ghost.CaptureFrom(_rig.Renderer, _ghostMat, CaptureOptions.Default, placement);
+
+            Vector3 expected = _rig.Root.transform.position + new Vector3(0f, 0.5f, 1f);
+            Assert.That(Vector3.Distance(expected, _ghost.Piece.position), Is.LessThan(Tolerance));
+        }
+
+        [Test]
+        public void Placement_LocalOffset_FollowsCharacterRotation()
+        {
+            _rig.Root.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var placement = new AfterimagePlacement(new Vector3(0f, 0f, -1f), AfterimageOffsetSpace.Local, 1f);
+            _ghost.CaptureFrom(_rig.Renderer, _ghostMat, CaptureOptions.Default, placement);
+
+            // Local -Z of a character facing +X (yaw 90) is world -X.
+            Vector3 expected = _rig.Root.transform.position + new Vector3(-1f, 0f, 0f);
+            Assert.That(Vector3.Distance(expected, _ghost.Piece.position), Is.LessThan(Tolerance));
+        }
+
+        [Test]
+        public void Placement_Scale_MultipliesAroundPivot()
+        {
+            _rig.Root.transform.position = new Vector3(3f, 0f, 0f);
+            var placement = new AfterimagePlacement(Vector3.zero, AfterimageOffsetSpace.World, 2f);
+            _ghost.CaptureFrom(_rig.Renderer, _ghostMat, CaptureOptions.Default, placement);
+
+            Matrix4x4 m = _ghost.Piece.localToWorldMatrix;
+            Vector3[] baked = _ghost.Mesh.vertices;
+            for (int i = 0; i < baked.Length; i++)
+            {
+                Vector3 pivot = _rig.Root.transform.position;
+                Vector3 expected = pivot + (_rig.ExpectedWorldVertex(i) - pivot) * 2f;
+                Assert.That(Vector3.Distance(expected, m.MultiplyPoint3x4(baked[i])), Is.LessThan(Tolerance), $"vertex {i}");
+            }
+        }
+
+        [Test]
+        public void Placement_Default_IsIdentity()
+        {
+            _rig.Bone1.localRotation = Quaternion.Euler(0f, 0f, 30f);
+            _ghost.CaptureFrom(_rig.Renderer, _ghostMat, CaptureOptions.Default, default(AfterimagePlacement));
+            AssertGhostMatchesSkinning();
+        }
+
+        [Test]
         public void DestroyingCharacter_DoesNotAffectExistingGhost()
         {
             _ghost.CaptureFrom(_rig.Renderer, _ghostMat);

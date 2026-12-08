@@ -88,10 +88,15 @@ namespace CaracolasGames.AfterimageFX
         /// as they are (same array, same order); fade then depends on those shaders.
         /// </param>
         /// <param name="options">Capture options.</param>
+        /// <param name="placement">Offset and scale relative to the captured pose.</param>
         /// <returns>
         /// The capture result. On failure the instance is hidden and its mesh keeps the previous data.
         /// </returns>
-        public CaptureStatus CaptureFrom(SkinnedMeshRenderer source, Material overrideMaterial, in CaptureOptions options)
+        public CaptureStatus CaptureFrom(
+            SkinnedMeshRenderer source,
+            Material overrideMaterial,
+            in CaptureOptions options,
+            in AfterimagePlacement placement)
         {
             EnsureBuilt();
 
@@ -102,7 +107,7 @@ namespace CaracolasGames.AfterimageFX
                 return status;
             }
 
-            ApplyPose(pose);
+            ApplyPose(pose, placement);
             _piece.gameObject.layer = source.gameObject.layer;
             FillMaterials(source, overrideMaterial, pose.SubMeshCount);
             _meshRenderer.SetSharedMaterials(_materials);
@@ -110,10 +115,16 @@ namespace CaracolasGames.AfterimageFX
             return CaptureStatus.Success;
         }
 
-        /// <summary>Capture with <see cref="CaptureOptions.Default"/>.</summary>
+        /// <summary>Capture without offset or extra scale.</summary>
+        public CaptureStatus CaptureFrom(SkinnedMeshRenderer source, Material overrideMaterial, in CaptureOptions options)
+        {
+            return CaptureFrom(source, overrideMaterial, options, AfterimagePlacement.Identity);
+        }
+
+        /// <summary>Capture with <see cref="CaptureOptions.Default"/> and no offset.</summary>
         public CaptureStatus CaptureFrom(SkinnedMeshRenderer source, Material overrideMaterial)
         {
-            return CaptureFrom(source, overrideMaterial, CaptureOptions.Default);
+            return CaptureFrom(source, overrideMaterial, CaptureOptions.Default, AfterimagePlacement.Identity);
         }
 
         /// <summary>
@@ -202,17 +213,19 @@ namespace CaracolasGames.AfterimageFX
             _meshRenderer.SetPropertyBlock(s_Block); // copies the values; the block can be reused
         }
 
-        private void ApplyPose(in CapturedPose pose)
+        private void ApplyPose(in CapturedPose pose, in AfterimagePlacement placement)
         {
             // Position and rotation are set in world space, so the root may live anywhere.
             // Scale is compensated for an axis-aligned scaled root; keep the root unscaled to avoid skew.
-            _piece.SetPositionAndRotation(pose.Position, pose.Rotation);
+            _piece.SetPositionAndRotation(placement.Apply(pose.Position, pose.Rotation), pose.Rotation);
+
+            float extra = placement.Scale > 0f ? placement.Scale : 1f; // default(AfterimagePlacement) has Scale 0
 
             Vector3 rootScale = transform.lossyScale;
             _piece.localScale = new Vector3(
-                SafeDivide(pose.Scale.x, rootScale.x),
-                SafeDivide(pose.Scale.y, rootScale.y),
-                SafeDivide(pose.Scale.z, rootScale.z));
+                SafeDivide(pose.Scale.x * extra, rootScale.x),
+                SafeDivide(pose.Scale.y * extra, rootScale.y),
+                SafeDivide(pose.Scale.z * extra, rootScale.z));
         }
 
         private static float SafeDivide(float value, float divisor)

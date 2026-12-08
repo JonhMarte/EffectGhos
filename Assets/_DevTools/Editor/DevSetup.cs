@@ -18,12 +18,51 @@ namespace CaracolasGames.AfterimageFX.DevTools
         private const string SampleMaterials = Root + "/Samples/Materials";
         private const string DevScene = Root + "/Samples/Scenes/Dev_Ghosts.unity";
 
+        private const string PresetsFolder = Root + "/Presets";
+
+        private readonly struct PresetSpec
+        {
+            public readonly string Name;
+            public readonly float Interval, Duration, Start, End, Scale;
+            public readonly Color Color;
+            public readonly AnimationCurve Curve;
+            public readonly Vector3 Offset;
+            public readonly int MaxGhosts;
+
+            public PresetSpec(string name, float interval, float duration, float start, float end,
+                Color color, AnimationCurve curve, Vector3 offset, float scale, int maxGhosts)
+            {
+                Name = name; Interval = interval; Duration = duration; Start = start; End = end;
+                Color = color; Curve = curve; Offset = offset; Scale = scale; MaxGhosts = maxGhosts;
+            }
+        }
+
+        private static PresetSpec[] PresetSpecs => new[]
+        {
+            // Short, warm, linear: readable trail for melee moves.
+            new PresetSpec("ClassicFighter", 0.06f, 0.30f, 0.60f, 0f, new Color(1f, 0.93f, 0.8f, 1f),
+                AnimationCurve.Linear(0f, 0f, 1f, 1f), Vector3.zero, 1f, 6),
+            // Cyan, longer, holds then drops; ghosts slightly larger for a projected look.
+            new PresetSpec("CyberHologram", 0.10f, 0.60f, 0.50f, 0f, new Color(0.2f, 0.95f, 1f, 1f),
+                new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.6f, 0.25f), new Keyframe(1f, 1f)),
+                Vector3.zero, 1.03f, 8),
+            // Dark, dense, ease-in: solid silhouettes that vanish late.
+            new PresetSpec("ShadowNinja", 0.05f, 0.40f, 0.80f, 0f, new Color(0.12f, 0.04f, 0.2f, 1f),
+                new AnimationCurve(new Keyframe(0f, 0f, 0f, 0f), new Keyframe(1f, 1f, 2f, 2f)),
+                Vector3.zero, 1f, 10),
+            // Very frequent, very short, pale: motion streak for dashes.
+            new PresetSpec("SpeedDash", 0.03f, 0.25f, 0.50f, 0f, new Color(0.75f, 0.88f, 1f, 1f),
+                new AnimationCurve(new Keyframe(0f, 0f, 2f, 2f), new Keyframe(1f, 1f, 0f, 0f)),
+                Vector3.zero, 1f, 10),
+        };
+
         [MenuItem("Tools/Afterimage FX Dev/Create Dev Assets")]
         public static void CreateDevAssets()
         {
             EnsureFolder(Root + "/Materials");
             EnsureFolder(SampleMaterials);
             EnsureFolder(Root + "/Samples/Scenes");
+            EnsureFolder(PresetsFolder);
 
             AssetDatabase.DeleteAsset(ObsoleteGhostMaterialPath);
             AssetDatabase.DeleteAsset(ObsoletePhase3Scene);
@@ -31,10 +70,50 @@ namespace CaracolasGames.AfterimageFX.DevTools
             Material ghost = CreateGhost(GhostMaterialPath, new Color(0.35f, 0.85f, 1f, 1f));
             Material lower = CreateLit(SampleMaterials + "/Placeholder_Lower.mat", new Color(0.85f, 0.3f, 0.25f));
             Material upper = CreateLit(SampleMaterials + "/Placeholder_Upper.mat", new Color(0.95f, 0.8f, 0.3f));
+
+            PresetSpec[] specs = PresetSpecs;
+            var presets = new AfterimageProfile[specs.Length];
+            for (int i = 0; i < specs.Length; i++)
+            {
+                presets[i] = CreatePreset(specs[i], ghost);
+            }
+
             AssetDatabase.SaveAssets();
 
-            CreateDevScene(ghost, lower, upper);
+            CreateDevScene(presets, lower, upper);
             Debug.Log("[Afterimage FX Dev] Dev assets created.");
+        }
+
+        private static string PresetPath(string name) => $"{PresetsFolder}/AfterimageProfile_{name}.asset";
+
+        private static string[] PresetPaths => System.Array.ConvertAll(PresetSpecs, s => PresetPath(s.Name));
+
+        private static AfterimageProfile CreatePreset(in PresetSpec spec, Material ghost)
+        {
+            string path = PresetPath(spec.Name);
+            var profile = AssetDatabase.LoadAssetAtPath<AfterimageProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<AfterimageProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            var so = new SerializedObject(profile);
+            so.FindProperty("spawnInterval").floatValue = spec.Interval;
+            so.FindProperty("duration").floatValue = spec.Duration;
+            so.FindProperty("useUnscaledTime").boolValue = false;
+            so.FindProperty("material").objectReferenceValue = ghost;
+            so.FindProperty("color").colorValue = spec.Color;
+            so.FindProperty("startOpacity").floatValue = spec.Start;
+            so.FindProperty("endOpacity").floatValue = spec.End;
+            so.FindProperty("fadeCurve").animationCurveValue = spec.Curve;
+            so.FindProperty("offset").vector3Value = spec.Offset;
+            so.FindProperty("offsetSpace").enumValueIndex = (int)AfterimageOffsetSpace.Local;
+            so.FindProperty("scale").floatValue = spec.Scale;
+            so.FindProperty("maxActiveGhosts").intValue = spec.MaxGhosts;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            return profile;
         }
 
         /// <summary>Material using the included ghost shader. Fade target: _GhostColor.</summary>
@@ -71,24 +150,37 @@ namespace CaracolasGames.AfterimageFX.DevTools
             return mat;
         }
 
-        private static void CreateDevScene(Material ghost, Material lower, Material upper)
+        private static void CreateDevScene(AfterimageProfile[] presets, Material lower, Material upper)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
+            // NewScene unloads unreferenced objects: reload the assets from disk by path.
+            for (int i = 0; i < presets.Length; i++)
+            {
+                presets[i] = AssetDatabase.LoadAssetAtPath<AfterimageProfile>(PresetPaths[i]);
+            }
+
+            lower = AssetDatabase.LoadAssetAtPath<Material>(SampleMaterials + "/Placeholder_Lower.mat");
+            upper = AssetDatabase.LoadAssetAtPath<Material>(SampleMaterials + "/Placeholder_Upper.mat");
+
             Camera cam = Camera.main;
-            cam.transform.SetPositionAndRotation(new Vector3(0f, 7f, -11f), Quaternion.Euler(30f, 0f, 0f));
+            cam.transform.SetPositionAndRotation(new Vector3(0f, 9f, -13f), Quaternion.Euler(35f, 0f, 0f));
 
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.localScale = new Vector3(2.5f, 1f, 1.5f);
+            ground.transform.localScale = new Vector3(2.4f, 1f, 1.2f);
 
-            CreateRigWithProbe("Rig A - ghost override material", new Vector3(-4f, 0f, 0f), lower, upper, ghost);
-            CreateRigWithProbe("Rig B - original materials", new Vector3(4f, 0f, 0f), lower, upper, null);
+            float spacing = 5f;
+            float x0 = -spacing * (presets.Length - 1) * 0.5f;
+            for (int i = 0; i < presets.Length; i++)
+            {
+                CreateRigWithProbe($"Rig - {presets[i].name}", new Vector3(x0 + i * spacing, 0f, 0f), lower, upper, presets[i]);
+            }
 
             EditorSceneManager.SaveScene(scene, DevScene);
         }
 
-        private static void CreateRigWithProbe(string name, Vector3 position, Material lower, Material upper, Material ghost)
+        private static void CreateRigWithProbe(string name, Vector3 position, Material lower, Material upper, AfterimageProfile profile)
         {
             var rigGo = new GameObject(name);
             rigGo.transform.position = position;
@@ -97,13 +189,13 @@ namespace CaracolasGames.AfterimageFX.DevTools
             var rigSo = new SerializedObject(rig);
             rigSo.FindProperty("lowerMaterial").objectReferenceValue = lower;
             rigSo.FindProperty("upperMaterial").objectReferenceValue = upper;
-            rigSo.FindProperty("pathRadius").floatValue = 2.5f;
+            rigSo.FindProperty("pathRadius").floatValue = 1.6f;
             rigSo.ApplyModifiedPropertiesWithoutUndo();
 
             var probe = rigGo.AddComponent<CapturePreviewProbe>();
             var probeSo = new SerializedObject(probe);
             probeSo.FindProperty("target").objectReferenceValue = rigGo.GetComponent<SkinnedMeshRenderer>();
-            probeSo.FindProperty("overrideMaterial").objectReferenceValue = ghost;
+            probeSo.FindProperty("profile").objectReferenceValue = profile;
             probeSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
