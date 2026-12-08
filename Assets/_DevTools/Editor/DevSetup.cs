@@ -1,3 +1,4 @@
+using CaracolasGames.AfterimageFX.Editor;
 using CaracolasGames.AfterimageFX.Samples;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -80,7 +81,7 @@ namespace CaracolasGames.AfterimageFX.DevTools
             var presets = new AfterimageProfile[specs.Length];
             for (int i = 0; i < specs.Length; i++)
             {
-                presets[i] = CreatePreset(specs[i], ghost);
+                presets[i] = CreatePreset(specs[i], CreatePresetMaterial(specs[i]));
             }
 
             CreateDashAnimation();
@@ -125,8 +126,54 @@ namespace CaracolasGames.AfterimageFX.DevTools
         /// <summary>Material using the included ghost shader. Fade target: _GhostColor.</summary>
         private static Material CreateGhost(string path, Color color)
         {
+            return ConfigureGhost(path, color, AfterimageGhostShaderGUI.GhostBlendMode.Alpha,
+                fresnel: false, rim: Color.white, rimPower: 3f, core: 0.35f, glow: 1f, prepass: false);
+        }
+
+        /// <summary>One visual material per preset (Materials/AfterimageGhost_&lt;Preset&gt;.mat).</summary>
+        private static Material CreatePresetMaterial(in PresetSpec spec)
+        {
+            string path = $"{Root}/Materials/AfterimageGhost_{spec.Name}.mat";
+            var alpha = AfterimageGhostShaderGUI.GhostBlendMode.Alpha;
+            var additive = AfterimageGhostShaderGUI.GhostBlendMode.Additive;
+            switch (spec.Name)
+            {
+                case "CyberHologram": // additive, bright rim, see-through core
+                    return ConfigureGhost(path, spec.Color, additive, true, new Color(0.6f, 1f, 1f, 1f), 2.5f, 0.25f, 1.5f, false);
+                case "ShadowNinja": // solid dark silhouette: depth prepass hides inner faces
+                    return ConfigureGhost(path, spec.Color, alpha, false, Color.white, 3f, 0.35f, 1f, true);
+                case "SpeedDash": // additive streak with a soft rim
+                    return ConfigureGhost(path, spec.Color, additive, true, Color.white, 1.5f, 0.5f, 1.2f, false);
+                default: // ClassicFighter: plain alpha blend
+                    return ConfigureGhost(path, spec.Color, alpha, false, Color.white, 3f, 0.35f, 1f, false);
+            }
+        }
+
+        private static Material ConfigureGhost(string path, Color color, AfterimageGhostShaderGUI.GhostBlendMode blend,
+            bool fresnel, Color rim, float rimPower, float core, float glow, bool prepass)
+        {
             Material mat = LoadOrCreate(path, "Caracolas Games/Afterimage FX/Ghost Unlit");
             mat.SetColor("_GhostColor", color);
+            mat.SetFloat("_GlowIntensity", glow);
+            mat.SetFloat("_Fresnel", fresnel ? 1f : 0f);
+            if (fresnel)
+            {
+                mat.EnableKeyword("_FRESNEL_ON");
+            }
+            else
+            {
+                mat.DisableKeyword("_FRESNEL_ON");
+            }
+
+            mat.SetColor("_RimColor", rim);
+            mat.SetFloat("_RimPower", rimPower);
+            mat.SetFloat("_CoreOpacity", core);
+            mat.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            mat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+            mat.SetFloat("_DepthPrepass", prepass ? 1f : 0f);
+            mat.renderQueue = -1; // use the shader's queue (Transparent)
+            AfterimageGhostShaderGUI.SetBlendMode(mat, blend);
+            AfterimageGhostShaderGUI.SyncPrepass(mat);
             EditorUtility.SetDirty(mat);
             return mat;
         }

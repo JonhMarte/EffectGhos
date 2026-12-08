@@ -15,7 +15,7 @@ MonoBehaviour:
   spawnInterval: 0.05
   duration: 0.4
   useUnscaledTime: 0
-  material: {fileID: 2100000, guid: bdfc204b6cc72ca4f81c92d9798e6e91, type: 2}
+  material: {fileID: 2100000, guid: 746fa090f9e6c124aaf154a047d33911, type: 2}
   color: {r: 0.12, g: 0.04, b: 0.2, a: 1}
   startOpacity: 0.8
   endOpacity: 0

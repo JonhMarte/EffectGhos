@@ -3,7 +3,8 @@
     "rootNamespace": "CaracolasGames.AfterimageFX.DevTools",
     "references": [
         "CaracolasGames.AfterimageFX",
-        "CaracolasGames.AfterimageFX.Samples"
+        "CaracolasGames.AfterimageFX.Samples",
+        "CaracolasGames.AfterimageFX.Editor"
     ],
     "includePlatforms": [
         "Editor"
